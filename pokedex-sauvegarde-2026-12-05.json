@@ -1,0 +1,110 @@
+{
+  "format": "pokedex-collection",
+  "version": 1,
+  "exporteLe": "2026-12-05T18:10:35.828Z",
+  "donnees": {
+    "pieces": 286,
+    "cartes": {
+      "insomnia": 1,
+      "galopa": 1,
+      "grodoudou": 1,
+      "spectrum": 1,
+      "nosferalto": 1,
+      "kaimorse": 1,
+      "otaria": 1,
+      "koffing": 1,
+      "pikachu": 1,
+      "nidoran-f": 1,
+      "goupix": 1,
+      "magicarpe": 1,
+      "rattata": 1,
+      "togepi": 1,
+      "nidorino": 1,
+      "ramoloss": 1,
+      "sabelette": 1,
+      "lokhlass": 1,
+      "melofee": 1,
+      "caninos": 1,
+      "evoli": 1,
+      "voltali": 1,
+      "crustabri": 1,
+      "piafabec": 1,
+      "raichu": 1,
+      "mackogneur": 1,
+      "dracolosse": 1,
+      "stari": 1,
+      "entei": 1,
+      "togetic": 1,
+      "aspicot": 1,
+      "floravol": 1,
+      "celebi": 1,
+      "munja": 1,
+      "dracaufeu": 1,
+      "cizayox": 1,
+      "ninjask": 1,
+      "vigoroth": 1,
+      "insecateur": 1,
+      "metamorph": 1,
+      "meganium": 1,
+      "malosse": 1,
+      "tengalice": 1,
+      "phanpy": 1,
+      "chamallot": 1,
+      "ramboum": 1,
+      "coconfort": 1,
+      "staross": 1,
+      "fantominus": 1,
+      "noctali": 1,
+      "meditikka": 1,
+      "roucoups": 1
+    },
+    "annoncesEchange": {
+      "date": "2026-12-05",
+      "parRarete": {
+        "commune": {
+          "carteId": "stari",
+          "terminee": true
+        },
+        "epique": {
+          "carteId": "tengalice",
+          "terminee": false
+        },
+        "peu-commune": {
+          "carteId": "roucoups",
+          "terminee": true
+        }
+      }
+    },
+    "missions": {
+      "date": "2026-12-05",
+      "boosters": {
+        "sentier": {
+          "progression": 2,
+          "recompenses": 1
+        },
+        "grotte": {
+          "progression": 1,
+          "recompenses": 0
+        },
+        "aurore": {
+          "progression": 1,
+          "recompenses": 1
+        }
+      },
+      "raretes": {
+        "commune": false,
+        "peu-commune": false,
+        "rare": false,
+        "epique": false,
+        "legendaire": false
+      }
+    },
+    "miniJeu": {
+      "date": "2026-12-05",
+      "partiesJouees": 5,
+      "piecesGagnees": 1230,
+      "enCours": null
+    },
+    "recompenseGrotteDate": "2026-12-05"
+  }
+}

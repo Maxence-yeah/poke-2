@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pokédex de collection</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pokédex">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="bouton-installation" id="bouton-installation" type="button" hidden>
+        Installer le Pokédex
+    </button>
+    <div class="ambiance-particules" id="ambiance-particules" aria-hidden="true"></div>
+    <nav class="navbar">
+        <a class="logo" href="#accueil">Pokédex</a>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+            Menu
+        </button>
+
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="#progression">Progression</a></li>
+            <li><a href="#cadres">Galerie</a></li>
+            <li><a href="#boosters">Boosters</a></li>
+            <li><a href="#pokedex">Pokédex</a></li>
+            <li><a href="#echange">Vendre / Échanger</a></li>
+        </ul>
+
+        <p class="pieces" id="pieces" aria-live="polite">0 pièces</p>
+        <p class="energie-nav" id="energie-nav" aria-label="Énergie">⚡ --/100</p>
+        <p class="indicateur-ambiance" id="indicateur-ambiance" title="Ambiance du moment" aria-label="Ambiance du moment">✦</p>
+        <button class="son-toggle" id="son-toggle" type="button" aria-pressed="false" aria-label="Activer les sons">🔇</button>
+        <a class="jeu-acces" id="lien-jeu" href="#jeu" aria-label="Explorer la carte" title="Carte d’exploration">
+            <svg class="icone-carte-exploration" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M5 8 12 5l8 3 7-3v19l-7 3-8-3-7 3z" fill="rgba(245,193,108,.12)" stroke="#f5c16c" stroke-linejoin="round" stroke-width="2"/>
+                <path d="M12 5v19m8-16v19" fill="none" stroke="#f5c16c" stroke-linecap="round" stroke-width="1.5"/>
+                <path d="M8 15c2.5-4 4.5 5 7 1s4.5-1 7-3" fill="none" stroke="#7dd3fc" stroke-dasharray="2 2" stroke-linecap="round" stroke-width="2"/>
+                <circle cx="23" cy="13" r="2" fill="#f87171" stroke="#fff" stroke-width=".8"/>
+            </svg>
+        </a>
+    </nav>
+
+    <aside class="bulle-bienvenue" id="bulle-bienvenue" aria-live="polite" hidden>
+        <span aria-hidden="true">✨</span>
+        <p><strong>Bienvenue, dresseur.</strong><br>Ouvre ton premier booster et laisse ton Pokédex prendre vie.</p>
+        <button id="fermer-bienvenue" type="button" aria-label="Fermer le message">×</button>
+    </aside>
+
+    <main>
+        <section class="hero" id="accueil">
+            <p class="sous-titre">Collection fictive</p>
+            <h1>Débloque ton <span>Pokédex</span> de cartes.</h1>
+            <p class="description">
+                Ouvre des boosters imaginaires, découvre des raretés
+                et complète ta collection, carte après carte.
+            </p>
+
+            <div class="etapes">
+                <p><strong>1</strong> Choisis un booster</p>
+                <p><strong>2</strong> Révèle cinq cartes</p>
+                <p><strong>3</strong> Range-les dans le Pokédex</p>
+            </div>
+
+            <div class="stats" id="stats"></div>
+            <a class="bouton" href="#boosters">Ouvrir un booster</a>
+        </section>
+
+        <section class="zone" id="jeu" hidden>
+            <header class="entete-zone">
+                <h2>Expédition Pokémon</h2>
+                <p>Explore les 100 zones du sentier : chaque victoire révèle la suivante et son gardien. Dépense ton énergie pour partir à l’aventure et remporte des pièces.</p>
+            </header>
+            <p class="compteur-jeu" id="progression-jeu"></p>
+            <div class="progression-zones-aventure" id="progression-zones-aventure" role="progressbar"
+                aria-label="Zones explorées" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="remplissage-zones-aventure"></span>
+            </div>
+            <p class="chrono-jeu" id="chrono-jeu" role="timer" aria-live="off"></p>
+            <div class="contenu-jeu" id="contenu-jeu"></div>
+            <p class="message" id="message-jeu" role="status"></p>
+        </section>
+
+        <section class="zone" id="progression" hidden>
+            <header class="entete-zone">
+                <h2>Progression du joueur</h2>
+                <p>Gagne de l’expérience en ouvrant des boosters, en découvrant des cartes, en jouant et en échangeant. Chaque niveau rapporte 25 pièces et un cadre illustré. Le niveau maximum est 50.</p>
+            </header>
+            <section class="profil-progression" aria-labelledby="titre-profil-progression">
+                <div>
+                    <p class="etiquette-progression">NIVEAU <span id="niveau-progression">1</span></p>
+                    <h3 id="titre-profil-progression">Novice</h3>
+                    <p id="prochain-titre-progression"></p>
+                </div>
+                <p id="experience-progression"></p>
+                <progress class="barre-xp" id="barre-xp-progression" max="100" value="0" aria-label="Progression vers le prochain niveau"></progress>
+                <div class="resume-statistiques-progression" id="resume-statistiques-progression"></div>
+            </section>
+            <a class="bouton secondaire lien-galerie-cadres" href="#cadres">Voir la galerie des cadres</a>
+            <p class="message message-progression" id="message-progression" role="status" aria-live="polite"></p>
+            <section class="objectifs-progression" aria-labelledby="titre-objectifs-progression">
+                <h3 id="titre-objectifs-progression">Objectifs à long terme</h3>
+                <p>Ces objectifs restent disponibles jusqu’à ce que tu les accomplisses. Chaque récompense n’est accordée qu’une fois.</p>
+                <div class="grille-objectifs-progression" id="liste-objectifs-progression"></div>
+            </section>
+        </section>
+
+        <section class="zone" id="cadres" hidden>
+            <header class="entete-zone">
+                <h2>Galerie des cadres</h2>
+                <p>Chaque cadre est accompagné d’une illustration originale de paysage fantastique. Un nouveau cadre se débloque à chaque niveau, jusqu’au niveau 50.</p>
+            </header>
+            <p class="compteur-cadres" id="progression-galerie-cadres" role="status" aria-live="polite"></p>
+            <div class="galerie-cadres" id="galerie-cadres"></div>
+        </section>
+
+        <section class="zone" id="boosters" hidden>
+            <header class="entete-zone">
+                <h2>Boosters fictifs</h2>
+                <p>Chaque paquet contient 5 cartes. Les doublons sont conservés dans ta collection et peuvent être vendus depuis la page Vendre / échanger.</p>
+            </header>
+            <div class="recompense-quotidienne">
+                <div>
+                    <h3>Récompense quotidienne</h3>
+                    <p>Réclame un booster Grotte gratuit, une fois par jour.</p>
+                </div>
+                <button class="bouton" id="reclamer-grotte" type="button">Réclamer et ouvrir</button>
+            </div>
+            <p class="message" id="message-booster" role="status"></p>
+            <div class="liste-boosters" id="liste-boosters"></div>
+            <section class="missions" aria-labelledby="titre-missions">
+                <h3 id="titre-missions">Missions</h3>
+                <p>Ouvre trois boosters du même type pour gagner leur prix en pièces, jusqu’à deux fois par jour. Complète une rareté pour recevoir sa récompense une fois.</p>
+                <div class="grille-missions" id="liste-missions"></div>
+                <p class="message" id="message-missions" role="status"></p>
+            </section>
+        </section>
+
+        <section class="zone" id="pokedex" hidden>
+            <header class="entete-zone">
+                <h2>Pokédex de collection</h2>
+                <p>Les cases verrouillées attendent encore d’être découvertes. Clique une carte obtenue pour la voir en grand.</p>
+            </header>
+
+            <section class="recompense-pokedex" id="recompense-pokedex" aria-labelledby="titre-recompense-pokedex" role="status" aria-live="polite" hidden>
+                <div class="symbole-recompense-pokedex" aria-hidden="true">✦</div>
+                <div>
+                    <p class="etiquette-recompense-pokedex">RÉCOMPENSE UNIQUE · ULTRA-LÉGENDAIRE</p>
+                    <h3 id="titre-recompense-pokedex">Astreval, gardien des constellations</h3>
+                    <p>Le Pokédex est complet ! Cette carte exclusive est à toi.</p>
+                    <p class="quantite-recompense-pokedex">Récompense débloquée · 1/1</p>
+                </div>
+            </section>
+
+            <section class="objectif-collection" aria-labelledby="titre-objectif-collection">
+                <div class="entete-objectif">
+                    <h3 id="titre-objectif-collection">Objectif de collection</h3>
+                    <p>Choisis un type ou une rareté pour suivre les cartes qu’il te manque.</p>
+                </div>
+                <div class="objectif-controles">
+                    <div class="filtre-select">
+                        <label for="bouton-critere-objectif">Suivre par</label>
+                        <div class="select-personnalise" data-nom="Suivre par">
+                            <button class="select-personnalise-bouton" id="bouton-critere-objectif" type="button" aria-label="Suivre par : Rareté" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-critere-objectif">
+                                <span class="select-personnalise-libelle">Rareté</span>
+                                <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                            </button>
+                            <div class="select-personnalise-options" id="options-critere-objectif" role="listbox" aria-label="Critère de l’objectif" hidden></div>
+                            <select id="critere-objectif" aria-hidden="true" tabindex="-1" hidden>
+                                <option value="rarete" selected>Rareté</option>
+                                <option value="type">Type</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filtre-select">
+                        <label for="bouton-valeur-objectif">Objectif</label>
+                        <div class="select-personnalise" data-nom="Objectif">
+                            <button class="select-personnalise-bouton" id="bouton-valeur-objectif" type="button" aria-label="Objectif : Choisis une rareté ou un type" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-valeur-objectif">
+                                <span class="select-personnalise-libelle">Choisis une rareté ou un type</span>
+                                <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                            </button>
+                            <div class="select-personnalise-options" id="options-valeur-objectif" role="listbox" aria-label="Valeurs de l’objectif" hidden></div>
+                            <select id="valeur-objectif" aria-hidden="true" tabindex="-1" hidden>
+                                <option value="">Choisis une rareté ou un type</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <p class="progression-objectif" id="progression-objectif" role="status" aria-live="polite">Choisis un objectif pour afficher ta progression.</p>
+                <div class="details-objectif" id="details-objectif" hidden>
+                    <progress id="barre-progression-objectif" max="1" value="0" aria-label="Progression de l’objectif"></progress>
+                    <h4>Cartes à découvrir</h4>
+                    <ul class="cartes-manquantes-objectif" id="cartes-manquantes-objectif"></ul>
+                </div>
+            </section>
+
+            <ul class="legende" id="legende"></ul>
+
+            <form class="filtres" id="filtres">
+                <label>
+                    Recherche
+                    <input id="recherche" type="search" placeholder="Nom d’une carte" autocomplete="off">
+                </label>
+                <div class="filtre-select">
+                    <label for="bouton-filtre-type">Type</label>
+                    <div class="select-personnalise" data-nom="Type">
+                        <button class="select-personnalise-bouton" id="bouton-filtre-type" type="button" aria-label="Type : Tous les types" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-filtre-type">
+                            <span class="select-personnalise-libelle">Tous les types</span>
+                            <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                        </button>
+                        <div class="select-personnalise-options" id="options-filtre-type" role="listbox" aria-label="Options de type" hidden></div>
+                        <select id="filtre-type" aria-hidden="true" tabindex="-1" hidden>
+                            <option value="">Tous les types</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filtre-select">
+                    <label for="bouton-filtre-rarete">Rareté</label>
+                    <div class="select-personnalise" data-nom="Rareté">
+                        <button class="select-personnalise-bouton" id="bouton-filtre-rarete" type="button" aria-label="Rareté : Toutes les raretés" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-filtre-rarete">
+                            <span class="select-personnalise-libelle">Toutes les raretés</span>
+                            <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                        </button>
+                        <div class="select-personnalise-options" id="options-filtre-rarete" role="listbox" aria-label="Options de rareté" hidden></div>
+                        <select id="filtre-rarete" aria-hidden="true" tabindex="-1" hidden>
+                            <option value="">Toutes les raretés</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filtre-select">
+                    <label for="bouton-filtre-collection">Collection</label>
+                    <div class="select-personnalise" data-nom="Collection">
+                        <button class="select-personnalise-bouton" id="bouton-filtre-collection" type="button" aria-label="Collection : Toutes les cartes" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-filtre-collection">
+                            <span class="select-personnalise-libelle">Toutes les cartes</span>
+                            <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                        </button>
+                        <div class="select-personnalise-options" id="options-filtre-collection" role="listbox" aria-label="Options de collection" hidden></div>
+                        <select id="filtre-collection" aria-hidden="true" tabindex="-1" hidden>
+                            <option value="">Toutes les cartes</option>
+                            <option value="possedees">Déjà obtenues</option>
+                            <option value="manquantes">À découvrir</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filtre-select">
+                    <label for="bouton-tri-cartes">Trier par</label>
+                    <div class="select-personnalise" data-nom="Trier par">
+                        <button class="select-personnalise-bouton" id="bouton-tri-cartes" type="button" aria-label="Trier par : Ordre actuel" aria-haspopup="listbox" aria-expanded="false" aria-controls="options-tri-cartes">
+                            <span class="select-personnalise-libelle">Ordre actuel</span>
+                            <span class="select-personnalise-fleche" aria-hidden="true"></span>
+                        </button>
+                        <div class="select-personnalise-options" id="options-tri-cartes" role="listbox" aria-label="Options de tri" hidden></div>
+                        <select id="tri-cartes" aria-hidden="true" tabindex="-1" hidden>
+                            <option value="">Ordre actuel</option>
+                            <option value="nom">Nom (A à Z)</option>
+                            <option value="rarete">Rareté (de la plus rare)</option>
+                            <option value="exemplaires">Nombre d’exemplaires</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <p class="compteur-filtre" id="compteur-filtre"></p>
+            <div class="grille" id="grille"></div>
+        </section>
+
+        <section class="zone" id="echange" hidden>
+            <header class="entete-zone">
+                <h2>Vendre / échanger</h2>
+                <p>Tous les doublons de ta collection apparaissent ici automatiquement. Plus la rareté est élevée, plus la vente rapporte. Le premier exemplaire reste dans ton Pokédex.</p>
+            </header>
+            <ul class="tarifs-vente" id="tarifs-vente" aria-label="Prix de vente par rareté"></ul>
+            <h3 class="sous-titre-echange">Annonces d’échange du jour</h3>
+            <p class="description-echange">Jusqu’à 5 échanges par rareté et par jour. Une nouvelle carte peut être proposée après chaque échange. Clique sur une annonce pour choisir un doublon de même rareté.</p>
+            <div class="grille" id="annonces-echange"></div>
+            <p class="message" id="message-echange" role="status"></p>
+            <h3 class="sous-titre-echange">Vendre tes doublons</h3>
+            <div class="grille" id="liste-doublons"></div>
+        </section>
+
+    </main>
+
+    <footer id="contact">
+        <p>Collection virtuelle et fictive, pour s’entraîner au web. Aucune carte réelle, aucun lien avec les produits officiels.</p>
+        <section class="gestion-sauvegarde" aria-labelledby="titre-sauvegarde">
+            <h2 id="titre-sauvegarde">Sauvegarder ta collection</h2>
+            <p>Exporte un fichier pour garder une copie ou transférer ta collection sur un autre navigateur.</p>
+            <div class="actions-sauvegarde">
+                <button class="bouton" id="exporter-sauvegarde" type="button">Exporter ma sauvegarde</button>
+                <button class="bouton secondaire" id="choisir-sauvegarde" type="button">Importer une sauvegarde</button>
+                <input id="fichier-sauvegarde" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p class="message-sauvegarde" id="message-sauvegarde" role="status" aria-live="polite"></p>
+        </section>
+        <button class="lien-reset" id="reset" type="button">Réinitialiser la collection</button>
+    </footer>
+
+    <dialog class="detail apercu-sauvegarde" id="apercu-sauvegarde" aria-labelledby="titre-apercu-sauvegarde" aria-describedby="instruction-apercu-sauvegarde">
+        <form method="dialog" class="form-apercu-sauvegarde">
+            <h2 id="titre-apercu-sauvegarde">Prévisualisation de la sauvegarde</h2>
+            <p class="nom-fichier-sauvegarde" id="nom-fichier-sauvegarde"></p>
+            <div class="comparaison-sauvegarde">
+                <section aria-labelledby="titre-resume-fichier">
+                    <h3 id="titre-resume-fichier">Dans le fichier</h3>
+                    <dl class="resume-sauvegarde" id="resume-fichier-sauvegarde"></dl>
+                </section>
+                <section aria-labelledby="titre-resume-actuel">
+                    <h3 id="titre-resume-actuel">Collection actuelle</h3>
+                    <dl class="resume-sauvegarde" id="resume-actuel-sauvegarde"></dl>
+                </section>
+            </div>
+            <p class="instruction-apercu-sauvegarde" id="instruction-apercu-sauvegarde">Importer remplacera la collection actuelle uniquement après confirmation. Annuler ne changera rien.</p>
+            <p class="erreur-apercu-sauvegarde" id="erreur-apercu-sauvegarde" role="status" aria-live="polite"></p>
+            <div class="actions-ouverture">
+                <button class="bouton secondaire" type="submit">Annuler</button>
+                <button class="bouton" id="confirmer-import-sauvegarde" type="button">Importer cette sauvegarde</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="ouverture" id="ouverture" aria-labelledby="titre-ouverture">
+        <form method="dialog">
+            <h2 id="titre-ouverture"></h2>
+            <p id="resume-ouverture"></p>
+            <p class="progression-ouverture" id="progression-ouverture" aria-live="polite"></p>
+            <div class="cartes-ouvertes" id="cartes-ouvertes"></div>
+            <div class="actions-ouverture">
+                <button class="bouton" id="tout-reveler" type="button">Tout révéler</button>
+                <button class="bouton secondaire" type="submit">Ranger dans le Pokédex</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="detail" id="detail" aria-labelledby="titre-detail">
+        <form method="dialog">
+            <div id="detail-contenu"></div>
+            <button class="bouton secondaire" type="submit">Fermer</button>
+        </form>
+    </dialog>
+
+    <dialog class="detail dialogue-echange" id="dialogue-echange" aria-labelledby="titre-dialogue-echange">
+        <form method="dialog" class="form-echange">
+            <h2 id="titre-dialogue-echange"></h2>
+            <p>Choisis un doublon de la même rareté à offrir. Ton exemplaire principal sera conservé.</p>
+            <label for="cartes-a-offrir">Carte à échanger</label>
+            <select id="cartes-a-offrir"></select>
+            <div class="actions-ouverture">
+                <button class="bouton" id="confirmer-echange" type="button">Confirmer l’échange</button>
+                <button class="bouton secondaire" type="submit">Annuler</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
