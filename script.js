@@ -905,7 +905,14 @@ function numero(carte) {
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    image.src = "images/pokemon/" + encodeURIComponent(carte.id) + ".png";
+    const nomImage = encodeURIComponent(carte.id) + ".png";
+    image.src = nomImage;
+    image.addEventListener("error", () => {
+        if (!image.dataset.repli) {
+            image.dataset.repli = "images/pokemon";
+            image.src = "images/pokemon/" + nomImage;
+        }
+    }, { once: true });
     image.alt = "Illustration de " + carte.nom;
     image.loading = "lazy";
     image.decoding = "async";

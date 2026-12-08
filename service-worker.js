@@ -1,4 +1,4 @@
-const CACHE_NAME = "pokedex-collection-v21";
+const CACHE_NAME = "pokedex-collection-v22";
 const FICHIERS_APPLICATION = [
     "./",
     "./index.html",
