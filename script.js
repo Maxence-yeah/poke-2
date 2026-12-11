@@ -1442,20 +1442,27 @@ function numero(carte) {
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    const nomImage = encodeURIComponent(carte.id) + ".jpg";
-    image.src = "images/pokemon/" + nomImage;
-    image.addEventListener("error", () => {
-        if (!image.dataset.repli) {
-            image.dataset.repli = "images/pokemon";
-            image.src = "images/pokemon/" + nomImage;
-        }
-    }, { once: true });
+    // Chemins relatifs sans encodeURIComponent : compatible file:// et noms accentués
+    const candidats = [
+        "images/pokemon/" + carte.id + ".png",
+        "images/pokemon/" + carte.id + ".jpg",
+        "images/pokemon/" + carte.id + ".jpeg",
+        "images/pokemon/" + carte.id + ".webp"
+    ];
+    let indexCandidat = 0;
+    image.src = candidats[0];
     image.alt = "Illustration de " + carte.nom;
     image.loading = "lazy";
     image.decoding = "async";
     image.addEventListener("error", () => {
-        art.textContent = TYPES[carte.type].symbole;
-    }, { once: true });
+        indexCandidat += 1;
+        if (indexCandidat < candidats.length) {
+            image.src = candidats[indexCandidat];
+            return;
+        }
+        image.remove();
+        art.textContent = TYPES[carte.type]?.symbole || "✦";
+    });
     art.append(image);
     return art;
 }
