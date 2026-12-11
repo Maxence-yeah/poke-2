@@ -1442,7 +1442,7 @@ function numero(carte) {
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    const nomImage = encodeURIComponent(carte.id) + ".png";
+    const nomImage = encodeURIComponent(carte.id) + ".jpg";
     image.src = "images/pokemon/" + nomImage;
     image.addEventListener("error", () => {
         if (!image.dataset.repli) {
@@ -4417,24 +4417,42 @@ document.getElementById("nav-links").addEventListener("click", (evenement) => {
     }
 });
 
+const navBas = document.getElementById("nav-bas");
+if (navBas) {
+    navBas.addEventListener("click", (evenement) => {
+        const lien = evenement.target.closest("a");
+        if (!lien) return;
+        actualiserVisibilitePages(lien.dataset.hash || lien.hash);
+        const liens = document.getElementById("nav-links");
+        if (liens) liens.classList.remove("ouvert");
+        const menuToggle = document.getElementById("menu-toggle");
+        if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+    });
+}
+
 function actualiserVisibilitePages(hash = window.location.hash) {
-    document.getElementById("progression").hidden = hash !== "#progression";
-    document.getElementById("equipe").hidden = hash !== "#equipe";
-    document.getElementById("cadres").hidden = hash !== "#cadres";
-    document.getElementById("boosters").hidden = hash !== "#boosters";
-    document.getElementById("pokedex").hidden = hash !== "#pokedex";
-    document.getElementById("echange").hidden = hash !== "#echange";
-    document.getElementById("jeu").hidden = hash !== "#jeu";
+    const hashActuel = hash || "#accueil";
+    document.getElementById("progression").hidden = hashActuel !== "#progression";
+    document.getElementById("equipe").hidden = hashActuel !== "#equipe";
+    document.getElementById("cadres").hidden = hashActuel !== "#cadres";
+    document.getElementById("boosters").hidden = hashActuel !== "#boosters";
+    document.getElementById("pokedex").hidden = hashActuel !== "#pokedex";
+    document.getElementById("echange").hidden = hashActuel !== "#echange";
+    document.getElementById("jeu").hidden = hashActuel !== "#jeu";
     document.querySelectorAll(".nav-links a").forEach((lien) => {
-        lien.classList.toggle("active", lien.hash === hash || (!hash && lien.hash === "#accueil"));
+        lien.classList.toggle("active", lien.hash === hashActuel || (!hash && lien.hash === "#accueil"));
+    });
+    document.querySelectorAll(".nav-bas .onglet-bas").forEach((lien) => {
+        const cible = lien.dataset.hash || lien.hash;
+        lien.classList.toggle("active", cible === hashActuel || (!hash && cible === "#accueil"));
     });
     document.querySelectorAll(".zone:not([hidden])").forEach((zone) => {
         zone.style.animation = "none";
         void zone.offsetHeight;
         zone.style.animation = "";
     });
-    if (hash === "#boosters") renderRecompenseQuotidienne();
-    if (hash === "#equipe") renderEquipe();
+    if (hashActuel === "#boosters") renderRecompenseQuotidienne();
+    if (hashActuel === "#equipe") renderEquipe();
 }
 
 window.addEventListener("hashchange", () => actualiserVisibilitePages());

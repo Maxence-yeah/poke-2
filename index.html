@@ -32,11 +32,15 @@
             <li><a href="#equipe">Équipe</a></li>
             <li><a href="#boosters">Boosters</a></li>
             <li><a href="#echange">Vendre / Échanger</a></li>
+            <li class="lien-mobile-uniquement"><a href="#jeu">Aventure</a></li>
+            <li class="lien-mobile-uniquement"><a href="#cadres">Cadres</a></li>
         </ul>
 
-        <p class="pieces" id="pieces" aria-live="polite">0 pièces</p>
-        <p class="energie-nav" id="energie-nav" aria-label="Énergie">⚡ --/100</p>
-        <p class="essences-nav" id="essences-nav" aria-label="Essences">✧ --</p>
+        <div class="ressources-nav" aria-label="Ressources">
+            <p class="pieces" id="pieces" aria-live="polite">0 pièces</p>
+            <p class="energie-nav" id="energie-nav" aria-label="Énergie">⚡ --/100</p>
+            <p class="essences-nav" id="essences-nav" aria-label="Essences">✧ --</p>
+        </div>
         <p class="indicateur-ambiance" id="indicateur-ambiance" title="Ambiance du moment" aria-label="Ambiance du moment">✦</p>
         <button class="son-toggle" id="son-toggle" type="button" aria-pressed="false" aria-label="Activer les sons">🔇</button>
         <a class="jeu-acces" id="lien-jeu" href="#jeu" aria-label="Explorer la carte" title="Carte d’exploration">
@@ -46,6 +50,29 @@
                 <path d="M8 15c2.5-4 4.5 5 7 1s4.5-1 7-3" fill="none" stroke="#7dd3fc" stroke-dasharray="2 2" stroke-linecap="round" stroke-width="2"/>
                 <circle cx="23" cy="13" r="2" fill="#f87171" stroke="#fff" stroke-width=".8"/>
             </svg>
+        </a>
+    </nav>
+
+    <nav class="nav-bas" id="nav-bas" aria-label="Navigation principale">
+        <a class="onglet-bas" href="#accueil" data-hash="#accueil">
+            <span class="icone-onglet" aria-hidden="true">🏠</span>
+            <span class="libelle-onglet">Accueil</span>
+        </a>
+        <a class="onglet-bas" href="#pokedex" data-hash="#pokedex">
+            <span class="icone-onglet" aria-hidden="true">📕</span>
+            <span class="libelle-onglet">Pokédex</span>
+        </a>
+        <a class="onglet-bas onglet-central" href="#boosters" data-hash="#boosters">
+            <span class="icone-onglet" aria-hidden="true">📦</span>
+            <span class="libelle-onglet">Boosters</span>
+        </a>
+        <a class="onglet-bas" href="#equipe" data-hash="#equipe">
+            <span class="icone-onglet" aria-hidden="true">⚡</span>
+            <span class="libelle-onglet">Équipe</span>
+        </a>
+        <a class="onglet-bas" href="#jeu" data-hash="#jeu">
+            <span class="icone-onglet" aria-hidden="true">🗺️</span>
+            <span class="libelle-onglet">Aventure</span>
         </a>
     </nav>
 
