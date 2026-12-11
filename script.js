@@ -1045,10 +1045,8 @@ const energieNavEl = document.getElementById("energie-nav");
 const essencesNavEl = document.getElementById("essences-nav");
 let equipeEtendueId = null;
 const statsEl = document.getElementById("stats");
-const galerieCadresEl = document.getElementById("galerie-cadres");
 const resumeEquipePageEl = document.getElementById("resume-equipe-page");
 const grilleEquipePageEl = document.getElementById("grille-equipe-page");
-const progressionGalerieCadresEl = document.getElementById("progression-galerie-cadres");
 const niveauProgressionEl = document.getElementById("niveau-progression");
 const titreProgressionEl = document.getElementById("titre-profil-progression");
 const prochainTitreProgressionEl = document.getElementById("prochain-titre-progression");
@@ -1439,67 +1437,45 @@ function numero(carte) {
     return "#" + String(carte.numero).padStart(3, "0");
 }
 
-/**
- * URL de base de l'app (dossier de script.js).
- * Méthode la plus fiable sur GitHub Pages + PWA installée (évite les chemins cassés).
- */
+/** Base de l'app (dossier contenant index.html) — stable après install PWA / GitHub Pages */
 function baseApplication() {
-    const scripts = document.querySelectorAll("script[src]");
-    for (const script of scripts) {
-        const attr = script.getAttribute("src") || "";
-        if (!/script\.js(\?|$)/i.test(attr)) continue;
-        try {
-            const absolue = new URL(script.src, window.location.href);
-            return absolue.href.replace(/script\.js(\?.*)?$/i, "");
-        } catch (_) { /* continue */ }
-    }
-    try {
-        const page = new URL(window.location.href);
-        let path = page.pathname || "/";
-        if (!path.endsWith("/")) {
-            path = /\.html?$/i.test(path) ? path.replace(/[^/]+$/, "") : path + "/";
-        }
-        return page.origin + path;
-    } catch (_) {
-        return "./";
-    }
+    const chemin = window.location.pathname || "/";
+    if (chemin.endsWith("/")) return chemin;
+    if (/\.html?$/i.test(chemin)) return chemin.replace(/[^/]+$/, "");
+    // URL du type /repo sans slash final (fréquent après installation mobile)
+    return chemin + "/";
 }
 
 function urlAsset(...segments) {
-    const rel = segments.filter(Boolean).join("/").replace(/^\/+/, "");
-    try {
-        return new URL(rel, baseApplication()).href;
-    } catch (_) {
-        return baseApplication() + rel;
-    }
+    const base = baseApplication();
+    const rel = segments.join("/").replace(/^\/+/, "");
+    return base + rel;
 }
 
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    const id = carte && carte.id ? String(carte.id) : "";
+    // Chemins absolus depuis la racine de l'app (évite le bug PWA sans "/" final)
     const candidats = [
-        urlAsset("images/pokemon/" + id + ".png"),
-        urlAsset("images/pokemon/" + id + ".jpg"),
-        urlAsset("images/pokemon/" + id + ".jpeg"),
-        urlAsset("images/pokemon/" + id + ".webp")
+        urlAsset("images/Pokémons", carte.id + ".png"),
+        urlAsset("images/Pokémons", carte.id + ".jpg"),
+        urlAsset("images/Pokémons", carte.id + ".jpeg"),
+        urlAsset("images/Pokémons", carte.id + ".webp")
     ];
     let indexCandidat = 0;
-    image.alt = "Illustration de " + (carte && carte.nom ? carte.nom : id);
+    image.src = candidats[0];
+    image.alt = "Illustration de " + carte.nom;
     image.loading = "lazy";
     image.decoding = "async";
-    image.referrerPolicy = "no-referrer-when-downgrade";
-    const essayerSuivant = () => {
+    image.addEventListener("error", () => {
         indexCandidat += 1;
         if (indexCandidat < candidats.length) {
             image.src = candidats[indexCandidat];
             return;
         }
         image.remove();
-        art.textContent = (TYPES[carte.type] && TYPES[carte.type].symbole) || "✦";
-    };
-    image.addEventListener("error", essayerSuivant);
-    image.src = candidats[0];
+        art.textContent = TYPES[carte.type]?.symbole || "✦";
+    });
     art.append(image);
     return art;
 }
@@ -1818,33 +1794,6 @@ function creerIllustrationCadre(niveau, paysage) {
     }
 
     return svg;
-}
-
-function renderGalerieCadres() {
-    const niveau = calculerNiveau(etat.progression.xp).niveau;
-    progressionGalerieCadresEl.textContent = niveau + " / " + NIVEAU_MAX + " cadres débloqués";
-    galerieCadresEl.replaceChildren();
-
-    for (let niveauCadre = 1; niveauCadre <= NIVEAU_MAX; niveauCadre += 1) {
-        const paysage = PAYSAGES_CADRES[niveauCadre - 1];
-        const debloque = niveauCadre <= niveau;
-        const article = el("article", "carte-cadre" + (debloque ? " debloque" : " verrouille"));
-        article.style.setProperty("--cadre-teinte", String((niveauCadre * 47) % 360));
-
-        const visuel = el("div", "visuel-cadre" + (debloque ? "" : " verrouille"));
-        if (debloque) {
-            visuel.append(creerIllustrationCadre(niveauCadre, paysage));
-        } else {
-            visuel.append(el("span", "illustration-verrouillee", "Illustration masquée"));
-        }
-        article.append(
-            el("p", "niveau-cadre", "Niveau " + niveauCadre),
-            visuel,
-            el("h3", "", paysage),
-            el("p", "statut-cadre", debloque ? "Débloqué" : "Débloqué au niveau " + niveauCadre)
-        );
-        galerieCadresEl.append(article);
-    }
 }
 
 function renderPieces() {
@@ -3662,7 +3611,6 @@ function terminerPartieMemoire() {
     renderStats();
     renderProgression();
     renderEquipe();
-    renderGalerieCadres();
     renderBoosters();
     renderMiniJeu();
 }
@@ -3755,7 +3703,6 @@ function render() {
     renderStats();
     renderProgression();
     renderEquipe();
-    renderGalerieCadres();
     renderBoosters();
     renderRecompenseQuotidienne();
     renderMissions();
@@ -4478,7 +4425,6 @@ function actualiserVisibilitePages(hash = window.location.hash) {
     const hashActuel = hash || "#accueil";
     document.getElementById("progression").hidden = hashActuel !== "#progression";
     document.getElementById("equipe").hidden = hashActuel !== "#equipe";
-    document.getElementById("cadres").hidden = hashActuel !== "#cadres";
     document.getElementById("boosters").hidden = hashActuel !== "#boosters";
     document.getElementById("pokedex").hidden = hashActuel !== "#pokedex";
     document.getElementById("echange").hidden = hashActuel !== "#echange";
@@ -4652,26 +4598,8 @@ render();
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-        // Nettoie les anciens SW/caches qui cassaient les images après installation mobile
-        const nettoyage = (async () => {
-            try {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                for (const reg of regs) {
-                    const scriptURL = reg.active && reg.active.scriptURL || "";
-                    // On laisse en place uniquement le worker actuel après ré-enregistrement
-                }
-                if (window.caches && caches.keys) {
-                    const keys = await caches.keys();
-                    await Promise.all(
-                        keys
-                            .filter((k) => k.startsWith("pokedex-collection-") || k === "pokedex-app-v24" || k === "pokedex-images-v24")
-                            .map((k) => caches.delete(k))
-                    );
-                }
-            } catch (_) { /* ignore */ }
-            return navigator.serviceWorker.register("./service-worker.js");
-        })();
-        nettoyage.then((reg) => {
+        navigator.serviceWorker.register("./service-worker.js").then((reg) => {
+            // Force la prise en compte de la nouvelle version (images PWA)
             reg.update().catch(() => {});
         }).catch((erreur) => {
             console.error("Impossible d’enregistrer le mode hors ligne du Pokédex.", erreur);
