@@ -1439,15 +1439,30 @@ function numero(carte) {
     return "#" + String(carte.numero).padStart(3, "0");
 }
 
+/** Base de l'app (dossier contenant index.html) — stable après install PWA / GitHub Pages */
+function baseApplication() {
+    const chemin = window.location.pathname || "/";
+    if (chemin.endsWith("/")) return chemin;
+    if (/\.html?$/i.test(chemin)) return chemin.replace(/[^/]+$/, "");
+    // URL du type /repo sans slash final (fréquent après installation mobile)
+    return chemin + "/";
+}
+
+function urlAsset(...segments) {
+    const base = baseApplication();
+    const rel = segments.join("/").replace(/^\/+/, "");
+    return base + rel;
+}
+
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    // Chemins relatifs sans encodeURIComponent : compatible file:// et noms accentués
+    // Chemins absolus depuis la racine de l'app (évite le bug PWA sans "/" final)
     const candidats = [
-        "images/pokemon/" + carte.id + ".png",
-        "images/pokemon/" + carte.id + ".jpg",
-        "images/pokemon/" + carte.id + ".jpeg",
-        "images/pokemon/" + carte.id + ".webp"
+        urlAsset("images/pokemon", carte.id + ".png"),
+        urlAsset("images/pokemon", carte.id + ".jpg"),
+        urlAsset("images/pokemon", carte.id + ".jpeg"),
+        urlAsset("images/pokemon", carte.id + ".webp")
     ];
     let indexCandidat = 0;
     image.src = candidats[0];
@@ -4615,7 +4630,10 @@ render();
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch((erreur) => {
+        navigator.serviceWorker.register("./service-worker.js").then((reg) => {
+            // Force la prise en compte de la nouvelle version (images PWA)
+            reg.update().catch(() => {});
+        }).catch((erreur) => {
             console.error("Impossible d’enregistrer le mode hors ligne du Pokédex.", erreur);
         });
     });

@@ -8,6 +8,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Pokédex">
+    <script>
+      /* Corrige la base si l'URL PWA n'a pas de slash final (ex: /repo au lieu de /repo/) */
+      (function () {
+        var path = location.pathname || "/";
+        if (!path.endsWith("/") && !/\.html?$/i.test(path)) {
+          try {
+            history.replaceState(null, "", path + "/" + location.search + location.hash);
+          } catch (e) {}
+        }
+      })();
+    </script>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
