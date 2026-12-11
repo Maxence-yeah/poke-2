@@ -75,6 +75,498 @@ const NIVEAU_MAX = 50;
 const XP_MAX = (NIVEAU_MAX - 1) * XP_NIVEAU_INITIAL
     + XP_AUGMENTATION_PAR_NIVEAU * (NIVEAU_MAX - 1) * (NIVEAU_MAX - 2) / 2;
 const PIECES_PAR_NIVEAU = 25;
+const NIVEAUX_AMELIORATION_MAX = 4;
+const COUTS_STATS = [5, 10, 18, 30];
+const BONUS_STATS = [0, 2, 4, 6, 8];
+const COUTS_ESSENCES_ATTAQUES = [
+    { max: 40, couts: [5, 10] },
+    { max: 70, couts: [8, 16] },
+    { max: 100, couts: [12, 24] },
+    { max: 150, couts: [18, 36] },
+    { max: Infinity, couts: [25, 50] }
+];
+const ATTAQUES_PAR_TYPE = {
+    Plante: [
+        { id: "fouet-lianes", nom: "Fouet Lianes", puissance: 45, categorie: "physique", effet: "Frappe avec des lianes souples." },
+        { id: "tranch-herbe", nom: "Tranch’Herbe", puissance: 55, categorie: "physique", effet: "Lance des feuilles tranchantes." },
+        { id: "eco-sphere", nom: "Éco-Sphère", puissance: 90, categorie: "speciale", effet: "Projette une sphère d’énergie végétale." }
+    ],
+    Feu: [
+        { id: "flammeche", nom: "Flammèche", puissance: 40, categorie: "speciale", effet: "Envoie de petites flammes." },
+        { id: "roue-de-feu", nom: "Roue de Feu", puissance: 60, categorie: "physique", effet: "S’entoure de flammes et percute la cible." },
+        { id: "lance-flammes", nom: "Lance-Flammes", puissance: 90, categorie: "speciale", effet: "Déchaîne un puissant jet de flammes." }
+    ],
+    Eau: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "vibraqua", nom: "Vibraqua", puissance: 60, categorie: "speciale", effet: "Envoie une vague d’eau vibrante." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    Insecte: [
+        { id: "piqûre", nom: "Piqûre", puissance: 60, categorie: "physique", effet: "Pique rapidement la cible." },
+        { id: "bourdon", nom: "Bourdon", puissance: 90, categorie: "speciale", effet: "Produit une onde sonore insectoïde." },
+        { id: "plaie-croix", nom: "Plaie-Croix", puissance: 80, categorie: "physique", effet: "Entaille la cible en formant une croix." }
+    ],
+    "Fée": [
+        { id: "voix-enjoleuse", nom: "Voix Enjôleuse", puissance: 40, categorie: "speciale", effet: "Une voix magique inflige des dégâts." },
+        { id: "eclat-magique", nom: "Éclat Magique", puissance: 80, categorie: "speciale", effet: "Libère une énergie féerique." },
+        { id: "pouvoir-lunaire", nom: "Pouvoir Lunaire", puissance: 95, categorie: "speciale", effet: "Concentre la puissance de la lune." }
+    ],
+    Normal: [
+        { id: "charge", nom: "Charge", puissance: 40, categorie: "physique", effet: "Percute la cible." },
+        { id: "vive-attaque", nom: "Vive-Attaque", puissance: 40, categorie: "physique", effet: "Frappe rapidement." },
+        { id: "ultralaser", nom: "Ultralaser", puissance: 150, categorie: "speciale", effet: "Déchaîne un rayon d’énergie massif." }
+    ],
+    Spectre: [
+        { id: "ombre-portee", nom: "Ombre Portée", puissance: 40, categorie: "physique", effet: "Attaque depuis l’ombre." },
+        { id: "ball-ombre", nom: "Ball’Ombre", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie spectrale." },
+        { id: "revenant", nom: "Revenant", puissance: 120, categorie: "physique", effet: "Disparaît puis frappe depuis l’ombre." }
+    ],
+    Poison: [
+        { id: "dard-venin", nom: "Dard-Venin", puissance: 15, categorie: "physique", effet: "Pique avec un dard empoisonné." },
+        { id: "direct-toxik", nom: "Direct Toxik", puissance: 80, categorie: "physique", effet: "Frappe avec un membre chargé de poison." },
+        { id: "bomb-beurk", nom: "Bomb-Beurk", puissance: 90, categorie: "speciale", effet: "Lance une matière toxique." }
+    ],
+    Sol: [
+        { id: "tir-de-boue", nom: "Tir de Boue", puissance: 55, categorie: "speciale", effet: "Projette de la boue sur la cible." },
+        { id: "tomberoche", nom: "Tomberoche", puissance: 60, categorie: "physique", effet: "Fait s’écrouler des rochers." },
+        { id: "seisme", nom: "Séisme", puissance: 100, categorie: "physique", effet: "Fait trembler le terrain." }
+    ],
+    Combat: [
+        { id: "poing-karate", nom: "Poing-Karaté", puissance: 50, categorie: "physique", effet: "Un coup de poing précis." },
+        { id: "double-pied", nom: "Double Pied", puissance: 30, categorie: "physique", effet: "Frappe deux fois." },
+        { id: "close-combat", nom: "Close Combat", puissance: 120, categorie: "physique", effet: "Enchaîne des coups rapprochés." }
+    ],
+    "Électrik": [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "poing-eclair", nom: "Poing-Éclair", puissance: 75, categorie: "physique", effet: "Frappe avec un poing électrique." },
+        { id: "tonnerre", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." }
+    ],
+    Roche: [
+        { id: "jet-pierres", nom: "Jet-Pierres", puissance: 50, categorie: "physique", effet: "Lance des pierres sur la cible." },
+        { id: "eboulement", nom: "Éboulement", puissance: 75, categorie: "physique", effet: "Fait tomber des rochers." },
+        { id: "lame-de-roc", nom: "Lame de Roc", puissance: 100, categorie: "physique", effet: "Fait surgir des lames rocheuses." }
+    ],
+    Dragon: [
+        { id: "draco-souffle", nom: "Draco-Souffle", puissance: 60, categorie: "speciale", effet: "Souffle une énergie draconique." },
+        { id: "draco-griffe", nom: "Draco-Griffe", puissance: 80, categorie: "physique", effet: "Entaille avec des griffes draconiques." },
+        { id: "draco-meteor", nom: "Draco-Météore", puissance: 130, categorie: "speciale", effet: "Fait pleuvoir des météores draconiques." }
+    ],
+    "Ténèbres": [
+        { id: "morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord avec une énergie sombre." },
+        { id: "tricherie", nom: "Tricherie", puissance: 95, categorie: "physique", effet: "Retourne la force adverse contre elle." },
+        { id: "vibrobscur", nom: "Vibrobscur", puissance: 80, categorie: "speciale", effet: "Envoie une onde ténébreuse." }
+    ],
+    Psy: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." },
+        { id: "prescience", nom: "Prescience", puissance: 120, categorie: "speciale", effet: "Déclenche une attaque psychique différée." }
+    ],
+    Vol: [
+        { id: "picpic", nom: "Picpic", puissance: 35, categorie: "physique", effet: "Pique avec le bec." },
+        { id: "tranchair", nom: "Tranch’Air", puissance: 60, categorie: "speciale", effet: "Envoie des lames d’air." },
+        { id: "rapace", nom: "Rapace", puissance: 120, categorie: "physique", effet: "Plonge sur la cible à grande vitesse." }
+    ],
+    Glace: [
+        { id: "poudreuse", nom: "Poudreuse", puissance: 40, categorie: "speciale", effet: "Envoie une rafale de neige." },
+        { id: "laser-glace", nom: "Laser Glace", puissance: 90, categorie: "speciale", effet: "Projette un rayon glacé." },
+        { id: "blizzard", nom: "Blizzard", puissance: 110, categorie: "speciale", effet: "Déchaîne une violente tempête de neige." }
+    ],
+    Acier: [
+        { id: "griffe-acier", nom: "Griffe Acier", puissance: 50, categorie: "physique", effet: "Frappe avec des griffes métalliques." },
+        { id: "tete-de-fer", nom: "Tête de Fer", puissance: 80, categorie: "physique", effet: "Percute avec une tête renforcée." },
+        { id: "luminocanon", nom: "Luminocanon", puissance: 80, categorie: "speciale", effet: "Projette un rayon métallique." }
+    ]
+};
+
+
+// Banque hors ligne de capacités officielles, organisée par type.
+// Les Pokémon déjà présents dans ATTAQUES_PAR_ESPECE gardent leur sélection dédiée.
+// Pour les autres, trois capacités adaptées au type sont choisies de façon stable
+// à partir de l'identifiant de l'espèce (les doublons gardent donc la même progression).
+const BANQUE_ATTAQUES_PAR_TYPE = {
+    Plante: [
+        { id: "fouet-lianes", nom: "Fouet Lianes", puissance: 45, categorie: "physique", effet: "Frappe avec des lianes souples." },
+        { id: "tranch-herbe", nom: "Tranch’Herbe", puissance: 55, categorie: "physique", effet: "Lance des feuilles tranchantes." },
+        { id: "megassangsue", nom: "Méga-Sangsue", puissance: 40, categorie: "speciale", effet: "Absorbe une partie de l’énergie de la cible." },
+        { id: "balle-graine", nom: "Balle Graine", puissance: 25, categorie: "physique", effet: "Bombarde la cible de graines." },
+        { id: "lame-feuille", nom: "Lame-Feuille", puissance: 90, categorie: "physique", effet: "Frappe avec une lame végétale affûtée." },
+        { id: "energie-ball", nom: "Énergie Ball", puissance: 90, categorie: "speciale", effet: "Projette une sphère d’énergie végétale." },
+        { id: "eco-sphere", nom: "Éco-Sphère", puissance: 90, categorie: "speciale", effet: "Libère une puissante énergie végétale." },
+        { id: "lance-soleil", nom: "Lance-Soleil", puissance: 120, categorie: "speciale", effet: "Concentre l’énergie solaire en un rayon puissant." }
+    ],
+    Feu: [
+        { id: "flammeche", nom: "Flammèche", puissance: 40, categorie: "speciale", effet: "Envoie une petite flamme." },
+        { id: "roue-de-feu", nom: "Roue de Feu", puissance: 60, categorie: "physique", effet: "S’entoure de flammes et percute la cible." },
+        { id: "crocs-feu", nom: "Crocs Feu", puissance: 65, categorie: "physique", effet: "Mord avec des crocs enflammés." },
+        { id: "nitrocharge-off", nom: "Nitrocharge", puissance: 50, categorie: "physique", effet: "Percute la cible entouré de flammes." },
+        { id: "deflagration", nom: "Déflagration", puissance: 110, categorie: "speciale", effet: "Libère une explosion de flammes." },
+        { id: "surchauffe", nom: "Surchauffe", puissance: 130, categorie: "speciale", effet: "Déchaîne une chaleur extrême." },
+        { id: "lance-flammes", nom: "Lance-Flammes", puissance: 90, categorie: "speciale", effet: "Déchaîne un puissant jet de flammes." },
+        { id: "boutefeu", nom: "Boutefeu", puissance: 120, categorie: "physique", effet: "Charge la cible enveloppé de flammes." }
+    ],
+    Eau: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "vibraqua", nom: "Vibraqua", puissance: 60, categorie: "speciale", effet: "Envoie une vague d’eau vibrante." },
+        { id: "bulle-do", nom: "Bulle d’O", puissance: 40, categorie: "speciale", effet: "Envoie une rafale de bulles." },
+        { id: "cascade", nom: "Cascade", puissance: 80, categorie: "physique", effet: "Percute la cible dans un torrent d’eau." },
+        { id: "surf", nom: "Surf", puissance: 90, categorie: "speciale", effet: "Submerge la cible sous une grande vague." },
+        { id: "aqua-queue", nom: "Aqua-Queue", puissance: 90, categorie: "physique", effet: "Frappe avec une puissante queue d’eau." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." },
+        { id: "hydroblast", nom: "Hydroblast", puissance: 150, categorie: "speciale", effet: "Projette un immense jet d’eau." }
+    ],
+    Insecte: [
+        { id: "piqure", nom: "Piqûre", puissance: 60, categorie: "physique", effet: "Pique rapidement la cible." },
+        { id: "survinsecte", nom: "Survinsecte", puissance: 50, categorie: "speciale", effet: "Affaiblit la cible avec une nuée d’insectes." },
+        { id: "demi-tour", nom: "Demi-Tour", puissance: 70, categorie: "physique", effet: "Frappe puis se replie rapidement." },
+        { id: "plaie-croix", nom: "Plaie-Croix", puissance: 80, categorie: "physique", effet: "Entaille la cible en formant une croix." },
+        { id: "taillade", nom: "Taillade", puissance: 40, categorie: "physique", effet: "Entaille la cible avec ses membres tranchants." },
+        { id: "rayon-signal", nom: "Rayon Signal", puissance: 75, categorie: "speciale", effet: "Projette un rayon d’énergie insectoïde." },
+        { id: "bourdon", nom: "Bourdon", puissance: 90, categorie: "speciale", effet: "Produit une puissante onde sonore." },
+        { id: "megacorne", nom: "Mégacorne", puissance: 120, categorie: "physique", effet: "Charge avec une corne massive." }
+    ],
+    "Fée": [
+        { id: "voix-enjoleuse", nom: "Voix Enjôleuse", puissance: 40, categorie: "speciale", effet: "Une voix magique inflige des dégâts." },
+        { id: "vampibaiser", nom: "Vampibaiser", puissance: 50, categorie: "speciale", effet: "Absorbe une partie de l’énergie adverse." },
+        { id: "calinerie", nom: "Câlinerie", puissance: 90, categorie: "physique", effet: "Frappe avec une énergie féerique." },
+        { id: "vent-feerique", nom: "Vent Féérique", puissance: 40, categorie: "speciale", effet: "Envoie un souffle enchanté." },
+        { id: "eclat-magique", nom: "Éclat Magique", puissance: 80, categorie: "speciale", effet: "Libère une énergie féerique." },
+        { id: "explosion-brumeuse", nom: "Explosion Brumeuse", puissance: 100, categorie: "speciale", effet: "Libère une explosion d’énergie féerique." },
+        { id: "pouvoir-lunaire", nom: "Pouvoir Lunaire", puissance: 95, categorie: "speciale", effet: "Concentre la puissance de la lune." },
+        { id: "eclat-magique-fort", nom: "Éclat Magique", puissance: 80, categorie: "speciale", effet: "Libère une énergie féerique concentrée." }
+    ],
+    Normal: [
+        { id: "charge", nom: "Charge", puissance: 40, categorie: "physique", effet: "Percute la cible." },
+        { id: "vive-attaque", nom: "Vive-Attaque", puissance: 40, categorie: "physique", effet: "Frappe rapidement." },
+        { id: "coup-d-boule", nom: "Coup d’Boule", puissance: 70, categorie: "physique", effet: "Percute la cible de tout son poids." },
+        { id: "vive-attaque-plus", nom: "Météores", puissance: 60, categorie: "speciale", effet: "Envoie des projectiles qui touchent leur cible." },
+        { id: "megaphone", nom: "Mégaphone", puissance: 90, categorie: "speciale", effet: "Déclenche une puissante onde sonore." },
+        { id: "boutefeu-normal", nom: "Damoclès", puissance: 120, categorie: "physique", effet: "Se jette sur la cible avec force." },
+        { id: "ultralaser", nom: "Ultralaser", puissance: 150, categorie: "speciale", effet: "Déchaîne un rayon d’énergie massif." },
+        { id: "giga-impact", nom: "Giga Impact", puissance: 150, categorie: "physique", effet: "Charge avec une force considérable." }
+    ],
+    Spectre: [
+        { id: "ombre-portee", nom: "Ombre Portée", puissance: 40, categorie: "physique", effet: "Attaque depuis l’ombre." },
+        { id: "lecheouille", nom: "Léchouille", puissance: 30, categorie: "physique", effet: "Attaque la cible avec une langue spectrale." },
+        { id: "griffe-ombre", nom: "Griffe Ombre", puissance: 70, categorie: "physique", effet: "Entaille avec une griffe spectrale." },
+        { id: "poing-ombre", nom: "Poing Ombre", puissance: 60, categorie: "physique", effet: "Frappe avec un poing spectral." },
+        { id: "ball-ombre", nom: "Ball’Ombre", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie spectrale." },
+        { id: "revenant", nom: "Revenant", puissance: 90, categorie: "physique", effet: "Disparaît puis frappe depuis l’ombre." },
+        { id: "poltergeist", nom: "Hantise", puissance: 90, categorie: "physique", effet: "Frappe la cible depuis le monde spectral." },
+        { id: "ball-ombre-forte", nom: "Ball’Ombre", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie spectrale." }
+    ],
+    Poison: [
+        { id: "dard-venin", nom: "Dard-Venin", puissance: 15, categorie: "physique", effet: "Pique avec un dard empoisonné." },
+        { id: "acide", nom: "Acide", puissance: 40, categorie: "speciale", effet: "Projette un liquide corrosif." },
+        { id: "venoshock", nom: "Choc Venin", puissance: 65, categorie: "speciale", effet: "Frappe avec une onde toxique." },
+        { id: "crochet-venin", nom: "Crochet Venin", puissance: 50, categorie: "physique", effet: "Pique avec un appendice empoisonné." },
+        { id: "direct-toxik", nom: "Direct Toxik", puissance: 80, categorie: "physique", effet: "Frappe avec un membre chargé de poison." },
+        { id: "croix-poison", nom: "Croix Poison", puissance: 70, categorie: "physique", effet: "Entaille avec une lame empoisonnée." },
+        { id: "bomb-beurk", nom: "Bomb-Beurk", puissance: 90, categorie: "speciale", effet: "Lance une matière toxique." },
+        { id: "detritus", nom: "Détricanon", puissance: 120, categorie: "physique", effet: "Projette un puissant amas toxique." }
+    ],
+    Sol: [
+        { id: "tir-de-boue", nom: "Tir de Boue", puissance: 55, categorie: "speciale", effet: "Projette de la boue sur la cible." },
+        { id: "coud-boue", nom: "Coud’Boue", puissance: 20, categorie: "speciale", effet: "Envoie une salve de boue." },
+        { id: "tomberoche", nom: "Tomberoche", puissance: 60, categorie: "physique", effet: "Fait s’écrouler des rochers." },
+        { id: "drill-run", nom: "Tunnelier", puissance: 80, categorie: "physique", effet: "Frappe en tournoyant comme une foreuse." },
+        { id: "telluriforce", nom: "Telluriforce", puissance: 90, categorie: "speciale", effet: "Libère une puissante énergie souterraine." },
+        { id: "pietisol", nom: "Piétisol", puissance: 60, categorie: "physique", effet: "Frappe le sol pour créer une onde tellurique." },
+        { id: "seisme", nom: "Séisme", puissance: 100, categorie: "physique", effet: "Fait trembler le terrain." },
+        { id: "lame-pangeenne", nom: "Lame Pangéenne", puissance: 120, categorie: "physique", effet: "Fait jaillir une puissante lame tellurique." }
+    ],
+    Combat: [
+        { id: "poing-karate", nom: "Poing-Karaté", puissance: 50, categorie: "physique", effet: "Un coup de poing précis." },
+        { id: "double-pied", nom: "Double Pied", puissance: 30, categorie: "physique", effet: "Frappe deux fois." },
+        { id: "balayage", nom: "Balayage", puissance: 65, categorie: "physique", effet: "Déséquilibre la cible avec un balayage." },
+        { id: "onde-vide", nom: "Onde Vide", puissance: 40, categorie: "speciale", effet: "Envoie une onde de combat à distance." },
+        { id: "aura-sphere", nom: "Aurasphère", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie de combat." },
+        { id: "vampi-poing", nom: "Vampi-Poing", puissance: 75, categorie: "physique", effet: "Frappe et absorbe une partie de l’énergie." },
+        { id: "close-combat", nom: "Close Combat", puissance: 120, categorie: "physique", effet: "Enchaîne des coups rapprochés." },
+        { id: "exploforce", nom: "Exploforce", puissance: 120, categorie: "speciale", effet: "Libère une puissante énergie de combat." }
+    ],
+    "Électrik": [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "etincelle", nom: "Étincelle", puissance: 65, categorie: "physique", effet: "Percute la cible avec une décharge." },
+        { id: "poing-eclair", nom: "Poing-Éclair", puissance: 75, categorie: "physique", effet: "Frappe avec un poing électrique." },
+        { id: "change-eclair", nom: "Change Éclair", puissance: 70, categorie: "speciale", effet: "Frappe avec une décharge rapide." },
+        { id: "cage-eclair-frappe", nom: "Électacle", puissance: 120, categorie: "physique", effet: "Charge la cible avec une puissante décharge." },
+        { id: "fatal-foudre", nom: "Fatal-Foudre", puissance: 110, categorie: "speciale", effet: "Fait tomber une puissante décharge électrique." },
+        { id: "tonnerre", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." },
+        { id: "electacle", nom: "Électacle", puissance: 120, categorie: "physique", effet: "Percute la cible enveloppé d’électricité." }
+    ],
+    Roche: [
+        { id: "jet-pierres", nom: "Jet-Pierres", puissance: 50, categorie: "physique", effet: "Lance des pierres sur la cible." },
+        { id: "tomberoche-roche", nom: "Tomberoche", puissance: 60, categorie: "physique", effet: "Fait s’écrouler des rochers." },
+        { id: "pouvoir-antique", nom: "Pouvoir Antique", puissance: 60, categorie: "speciale", effet: "Attaque avec une énergie venue des temps anciens." },
+        { id: "eboulement", nom: "Éboulement", puissance: 75, categorie: "physique", effet: "Fait tomber des rochers sur la cible." },
+        { id: "rayon-gemme", nom: "Rayon Gemme", puissance: 80, categorie: "speciale", effet: "Projette un rayon d’énergie minérale." },
+        { id: "boule-roc", nom: "Boule Roc", puissance: 25, categorie: "physique", effet: "Bombarde la cible de petits rochers." },
+        { id: "lame-de-roc", nom: "Lame de Roc", puissance: 100, categorie: "physique", effet: "Fait surgir des lames rocheuses." },
+        { id: "fracass-tete", nom: "Fracass’Tête", puissance: 150, categorie: "physique", effet: "Charge avec une force rocheuse colossale." }
+    ],
+    Dragon: [
+        { id: "draco-rage", nom: "Draco-Rage", puissance: 40, categorie: "speciale", effet: "Libère une énergie draconique." },
+        { id: "draco-souffle", nom: "Draco-Souffle", puissance: 60, categorie: "speciale", effet: "Souffle une énergie draconique." },
+        { id: "vibrécaille", nom: "Vibrécaille", puissance: 60, categorie: "physique", effet: "Frappe en faisant vibrer ses écailles." },
+        { id: "draco-griffe", nom: "Draco-Griffe", puissance: 80, categorie: "physique", effet: "Entaille avec des griffes draconiques." },
+        { id: "draco-queue", nom: "Draco-Queue", puissance: 60, categorie: "physique", effet: "Frappe avec une puissante queue." },
+        { id: "draco-choc", nom: "Draco-Choc", puissance: 85, categorie: "speciale", effet: "Projette une onde d’énergie draconique." },
+        { id: "colere", nom: "Colère", puissance: 120, categorie: "physique", effet: "Déchaîne une série d’attaques draconiques." },
+        { id: "draco-meteor", nom: "Draco-Météore", puissance: 130, categorie: "speciale", effet: "Fait pleuvoir des météores draconiques." }
+    ],
+    "Ténèbres": [
+        { id: "poursuite", nom: "Poursuite", puissance: 40, categorie: "physique", effet: "Poursuit la cible pour la frapper." },
+        { id: "morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord avec une énergie sombre." },
+        { id: "tranche-nuit", nom: "Tranche-Nuit", puissance: 70, categorie: "physique", effet: "Entaille la cible dans l’obscurité." },
+        { id: "coup-bas", nom: "Coup Bas", puissance: 70, categorie: "physique", effet: "Frappe par surprise." },
+        { id: "vibrobscur", nom: "Vibrobscur", puissance: 80, categorie: "speciale", effet: "Envoie une onde ténébreuse." },
+        { id: "machouille", nom: "Mâchouille", puissance: 80, categorie: "physique", effet: "Mord avec une puissante mâchoire." },
+        { id: "tricherie", nom: "Tricherie", puissance: 95, categorie: "physique", effet: "Retourne la force adverse contre elle." },
+        { id: "centrifugifle", nom: "Centrifugifle", puissance: 120, categorie: "physique", effet: "Frappe avec une série de coups sombres." }
+    ],
+    Psy: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "extrasenseur", nom: "Extrasenseur", puissance: 80, categorie: "speciale", effet: "Frappe la cible avec une onde psychique." },
+        { id: "coupe-psycho", nom: "Coupe Psycho", puissance: 70, categorie: "physique", effet: "Frappe avec une lame d’énergie psychique." },
+        { id: "psybeam", nom: "Rafale Psy", puissance: 65, categorie: "speciale", effet: "Envoie un rayon psychique." },
+        { id: "psyshock", nom: "Choc Psy", puissance: 80, categorie: "speciale", effet: "Projette une onde psychique concentrée." },
+        { id: "zenith-tete", nom: "Psykoud’Boul", puissance: 80, categorie: "physique", effet: "Percute avec une énergie mentale." },
+        { id: "prescience", nom: "Prescience", puissance: 120, categorie: "speciale", effet: "Déclenche une attaque psychique différée." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." }
+    ],
+    Vol: [
+        { id: "tornade", nom: "Tornade", puissance: 40, categorie: "speciale", effet: "Crée une petite tornade." },
+        { id: "picpic", nom: "Picpic", puissance: 35, categorie: "physique", effet: "Pique avec le bec." },
+        { id: "attaque-aile", nom: "Cru-Aile", puissance: 60, categorie: "physique", effet: "Frappe avec ses ailes." },
+        { id: "tranchair", nom: "Tranch’Air", puissance: 60, categorie: "speciale", effet: "Envoie des lames d’air." },
+        { id: "aeropique", nom: "Aéropique", puissance: 60, categorie: "physique", effet: "Frappe avec une précision remarquable." },
+        { id: "bec-vrille", nom: "Bec Vrille", puissance: 80, categorie: "physique", effet: "Perce la cible avec un bec tournoyant." },
+        { id: "rapace", nom: "Rapace", puissance: 120, categorie: "physique", effet: "Plonge sur la cible à grande vitesse." },
+        { id: "vent-violent", nom: "Vent Violent", puissance: 110, categorie: "speciale", effet: "Déchaîne une violente rafale." }
+    ],
+    Glace: [
+        { id: "poudreuse", nom: "Poudreuse", puissance: 40, categorie: "speciale", effet: "Envoie une rafale de neige." },
+        { id: "eclats-glace", nom: "Éclats Glace", puissance: 40, categorie: "physique", effet: "Projette des éclats de glace." },
+        { id: "vent-glace", nom: "Vent Glace", puissance: 55, categorie: "speciale", effet: "Envoie un souffle glacé." },
+        { id: "avalanche", nom: "Avalanche", puissance: 60, categorie: "physique", effet: "Déclenche une avalanche sur la cible." },
+        { id: "crocs-givre", nom: "Crocs Givre", puissance: 65, categorie: "physique", effet: "Mord avec des crocs glacés." },
+        { id: "laser-glace", nom: "Laser Glace", puissance: 90, categorie: "speciale", effet: "Projette un rayon glacé." },
+        { id: "blizzard", nom: "Blizzard", puissance: 110, categorie: "speciale", effet: "Déchaîne une violente tempête de neige." },
+        { id: "chute-glace", nom: "Chute Glace", puissance: 85, categorie: "physique", effet: "Fait tomber un bloc de glace sur la cible." }
+    ],
+    Acier: [
+        { id: "griffe-acier", nom: "Griffe Acier", puissance: 50, categorie: "physique", effet: "Frappe avec des griffes métalliques." },
+        { id: "balle-fer", nom: "Balle Fer", puissance: 60, categorie: "physique", effet: "Projette une sphère métallique." },
+        { id: "poing-bullet", nom: "Pisto-Poing", puissance: 40, categorie: "physique", effet: "Frappe rapidement avec un poing d’acier." },
+        { id: "queue-fer", nom: "Queue de Fer", puissance: 100, categorie: "physique", effet: "Frappe avec une queue durcie comme l’acier." },
+        { id: "tete-de-fer", nom: "Tête de Fer", puissance: 80, categorie: "physique", effet: "Percute avec une tête renforcée." },
+        { id: "aile-acier", nom: "Aile d’Acier", puissance: 70, categorie: "physique", effet: "Frappe avec des ailes métalliques." },
+        { id: "luminocanon", nom: "Luminocanon", puissance: 80, categorie: "speciale", effet: "Projette un rayon métallique." },
+        { id: "big-splash-acier", nom: "Métalaser", puissance: 140, categorie: "speciale", effet: "Libère un rayon métallique dévastateur." }
+    ]
+};
+
+function attaquesGenereesPourEspece(carte) {
+    const banque = BANQUE_ATTAQUES_PAR_TYPE[carte.type] || BANQUE_ATTAQUES_PAR_TYPE.Normal;
+    const graine = ordreMelange(carte.id);
+    const faibles = banque.slice(0, 3);
+    const moyennes = banque.slice(3, 6);
+    const fortes = banque.slice(6, 8);
+    const selection = [
+        faibles[graine % faibles.length],
+        moyennes[Math.floor(graine / 7) % moyennes.length],
+        fortes[Math.floor(graine / 13) % fortes.length]
+    ];
+    const anciensIds = new Set((ATTAQUES_PAR_TYPE[carte.type] || []).map((attaque) => attaque.id));
+    return selection.map((attaque) => ({
+        ...attaque,
+        id: anciensIds.has(attaque.id) ? attaque.id : carte.id + "-" + attaque.id,
+        type: carte.type
+    }));
+}
+
+// Attaques de soutien : elles sont disponibles hors ligne selon le type du Pokémon.
+// Leur amélioration renforce directement leur effet en combat.
+const ATTAQUES_SOUTIEN_PAR_TYPE = {
+    Plante: { id: "synthese", nom: "Synthèse", puissance: 40, categorie: "soutien", effet: "Restaure une partie des PV du Pokémon.", effetCombat: "soin", valeurEffet: 0.22 },
+    Feu: { id: "nitrocharge", nom: "Nitrocharge", puissance: 40, categorie: "soutien", effet: "Augmente temporairement la puissance offensive.", effetCombat: "boost", valeurEffet: 0.15 },
+    Eau: { id: "aqua-anneau", nom: "Aqua-Anneau", puissance: 40, categorie: "soutien", effet: "Récupère des PV grâce à un anneau d’eau.", effetCombat: "soin", valeurEffet: 0.18 },
+    Insecte: { id: "toile-gluante", nom: "Toile Gluante", puissance: 40, categorie: "soutien", effet: "Ralentit les attaques adverses.", effetCombat: "affaiblir", valeurEffet: 0.20 },
+    Normal: { id: "repos", nom: "Repos", puissance: 40, categorie: "soutien", effet: "Restaure une partie des PV.", effetCombat: "soin", valeurEffet: 0.30 },
+    Poison: { id: "toxik", nom: "Toxik", puissance: 40, categorie: "soutien", effet: "Empoisonne l’adversaire : il perd des PV à chaque tour.", effetCombat: "poison", valeurEffet: 0.08 },
+    Sol: { id: "abri-sol", nom: "Abri", puissance: 40, categorie: "soutien", effet: "Réduit les dégâts de la prochaine riposte.", effetCombat: "bouclier", valeurEffet: 0.40 },
+    Fée: { id: "voeu", nom: "Vœu", puissance: 40, categorie: "soutien", effet: "Formule un vœu qui restaure des PV.", effetCombat: "soin", valeurEffet: 0.25 },
+    Combat: { id: "gonflette", nom: "Gonflette", puissance: 40, categorie: "soutien", effet: "Augmente temporairement la puissance offensive.", effetCombat: "boost", valeurEffet: 0.18 },
+    Électrik: { id: "cage-eclair", nom: "Cage Éclair", puissance: 40, categorie: "soutien", effet: "Paralyse et ralentit les ripostes adverses.", effetCombat: "affaiblir", valeurEffet: 0.25 },
+    Roche: { id: "armure", nom: "Armure", puissance: 40, categorie: "soutien", effet: "Renforce la protection contre la prochaine riposte.", effetCombat: "bouclier", valeurEffet: 0.35 },
+    Psy: { id: "plenitude", nom: "Plénitude", puissance: 40, categorie: "soutien", effet: "Augmente temporairement la puissance offensive.", effetCombat: "boost", valeurEffet: 0.20 },
+    Vol: { id: "atterrissage", nom: "Atterrissage", puissance: 40, categorie: "soutien", effet: "Restaure une partie des PV.", effetCombat: "soin", valeurEffet: 0.22 },
+    Glace: { id: "voile-aurore", nom: "Voile Aurore", puissance: 40, categorie: "soutien", effet: "Réduit les dégâts de la prochaine riposte.", effetCombat: "bouclier", valeurEffet: 0.40 },
+    Dragon: { id: "danse-draco", nom: "Danse Draco", puissance: 40, categorie: "soutien", effet: "Augmente temporairement la puissance offensive.", effetCombat: "boost", valeurEffet: 0.22 },
+    Spectre: { id: "feu-follet", nom: "Feu Follet", puissance: 40, categorie: "soutien", effet: "Affaiblit les attaques physiques adverses.", effetCombat: "affaiblir", valeurEffet: 0.22 },
+    Ténèbres: { id: "grimace", nom: "Grimace", puissance: 40, categorie: "soutien", effet: "Ralentit les ripostes adverses.", effetCombat: "affaiblir", valeurEffet: 0.20 },
+    Acier: { id: "mur-de-fer", nom: "Mur de Fer", puissance: 40, categorie: "soutien", effet: "Réduit les dégâts de la prochaine riposte.", effetCombat: "bouclier", valeurEffet: 0.45 }
+};
+
+// Attaques propres à certaines espèces : ce catalogue est entièrement hors ligne.
+// Les autres espèces conservent le catalogue général de leur type jusqu'à son enrichissement.
+const ATTAQUES_PAR_ESPECE = {
+    bulbizarre: [
+        { id: "fouet-lianes", nom: "Fouet Lianes", puissance: 45, categorie: "physique", effet: "Frappe la cible avec ses lianes." },
+        { id: "tranch-herbe", nom: "Tranch’Herbe", puissance: 55, categorie: "physique", effet: "Envoie des feuilles tranchantes." },
+        { id: "eco-sphere", nom: "Éco-Sphère", puissance: 90, categorie: "speciale", effet: "Projette une sphère d’énergie végétale." }
+    ],
+    salameche: [
+        { id: "flammeche", nom: "Flammèche", puissance: 40, categorie: "speciale", effet: "Envoie une petite flamme." },
+        { id: "salameche-griffe", nom: "Griffe", puissance: 40, categorie: "physique", effet: "Frappe avec ses griffes." },
+        { id: "lance-flammes", nom: "Lance-Flammes", puissance: 90, categorie: "speciale", effet: "Déchaîne un puissant jet de flammes." }
+    ],
+    carapuce: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "carapuce-morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord la cible avec force." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    pikachu: [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "pikachu-queue-de-fer", nom: "Queue de Fer", puissance: 100, categorie: "physique", effet: "Frappe avec une queue durcie comme l’acier." },
+        { id: "tonnerre", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." }
+    ],
+    evoli: [
+        { id: "evoli-morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord la cible avec force." },
+        { id: "evoli-vive-attaque", nom: "Vive-Attaque", puissance: 40, categorie: "physique", effet: "Frappe rapidement avant la riposte." },
+        { id: "evoli-dernier-recours", nom: "Dernier Recours", puissance: 140, categorie: "physique", effet: "Lance une attaque très puissante." }
+    ],
+    dracaufeu: [
+        { id: "lance-flammes", nom: "Lance-Flammes", puissance: 90, categorie: "speciale", effet: "Déchaîne un puissant jet de flammes." },
+        { id: "dracaufeu-tranche", nom: "Tranche", puissance: 70, categorie: "physique", effet: "Entaille la cible avec ses griffes." },
+        { id: "dracaufeu-deflagration", nom: "Déflagration", puissance: 110, categorie: "speciale", effet: "Libère une explosion de flammes." }
+    ],
+    florizarre: [
+        { id: "fouet-lianes", nom: "Fouet Lianes", puissance: 45, categorie: "physique", effet: "Frappe la cible avec ses lianes." },
+        { id: "bomb-beurk", nom: "Bomb-Beurk", puissance: 90, categorie: "speciale", effet: "Projette une matière toxique." },
+        { id: "florizarre-lance-soleil", nom: "Lance-Soleil", puissance: 120, categorie: "speciale", effet: "Concentre l’énergie solaire en un rayon puissant." }
+    ],
+    tortank: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "tortank-morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord la cible avec force." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    mewtwo: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "mewtwo-aura-sphere", nom: "Aurasphère", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie qui ne rate pas sa cible dans les jeux Pokémon." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." }
+    ],
+    mew: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "mew-ancien-pouvoir", nom: "Pouvoir Antique", puissance: 60, categorie: "speciale", effet: "Attaque avec une énergie venue des temps anciens." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." }
+    ],
+    lucario: [
+        { id: "lucario-aura-sphere", nom: "Aurasphère", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie." },
+        { id: "lucario-vitesse-extreme", nom: "Vitesse Extrême", puissance: 80, categorie: "physique", effet: "Frappe à une vitesse exceptionnelle." },
+        { id: "close-combat", nom: "Close Combat", puissance: 120, categorie: "physique", effet: "Enchaîne des coups rapprochés." }
+    ],
+    ectoplasma: [
+        { id: "ectoplasma-lechouille", nom: "Léchouille", puissance: 30, categorie: "physique", effet: "Attaque la cible avec une langue spectrale." },
+        { id: "ball-ombre", nom: "Ball’Ombre", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie spectrale." },
+        { id: "bomb-beurk", nom: "Bomb-Beurk", puissance: 90, categorie: "speciale", effet: "Lance une matière toxique." }
+    ],
+    leviator: [
+        { id: "morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord la cible avec force." },
+        { id: "leviator-cascade", nom: "Cascade", puissance: 80, categorie: "physique", effet: "Percute la cible dans un torrent d’eau." },
+        { id: "ultralaser", nom: "Ultralaser", puissance: 150, categorie: "speciale", effet: "Déchaîne un rayon d’énergie massif." }
+    ],
+    alakazam: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." },
+        { id: "prescience", nom: "Prescience", puissance: 120, categorie: "speciale", effet: "Déclenche une attaque psychique différée." }
+    ],
+    ronflex: [
+        { id: "ronflex-coup-d-boule", nom: "Coup d’Boule", puissance: 70, categorie: "physique", effet: "Percute la cible de tout son poids." },
+        { id: "ronflex-seisme", nom: "Séisme", puissance: 100, categorie: "physique", effet: "Fait trembler le terrain." },
+        { id: "ronflex-giga-impact", nom: "Giga Impact", puissance: 150, categorie: "physique", effet: "Charge avec une force considérable." }
+    ],
+    artikodin: [
+        { id: "artikodin-vent-glace", nom: "Vent Glace", puissance: 55, categorie: "speciale", effet: "Envoie un souffle glacé." },
+        { id: "laser-glace", nom: "Laser Glace", puissance: 90, categorie: "speciale", effet: "Projette un rayon glacé." },
+        { id: "blizzard", nom: "Blizzard", puissance: 110, categorie: "speciale", effet: "Déchaîne une violente tempête de neige." }
+    ],
+    dracolosse: [
+        { id: "draco-souffle", nom: "Draco-Souffle", puissance: 60, categorie: "speciale", effet: "Souffle une énergie draconique." },
+        { id: "dracolosse-colere", nom: "Colère", puissance: 120, categorie: "physique", effet: "Déchaîne une série d’attaques draconiques." },
+        { id: "ultralaser", nom: "Ultralaser", puissance: 150, categorie: "speciale", effet: "Déchaîne un rayon d’énergie massif." }
+    ],
+    riolu: [
+        { id: "riolu-nde-vide", nom: "Onde Vide", puissance: 40, categorie: "speciale", effet: "Envoie une onde de combat à distance." },
+        { id: "riolu-poing-karate", nom: "Poing-Karaté", puissance: 50, categorie: "physique", effet: "Porte un coup de poing précis." },
+        { id: "riolu-aura-sphere", nom: "Aurasphère", puissance: 80, categorie: "speciale", effet: "Projette une sphère d’énergie." }
+    ],
+    absol: [
+        { id: "absol-tranche-nuit", nom: "Tranche-Nuit", puissance: 70, categorie: "physique", effet: "Entaille la cible avec une attaque sombre." },
+        { id: "absol-coupe-psycho", nom: "Coupe Psycho", puissance: 70, categorie: "physique", effet: "Frappe avec une lame d’énergie psychique." },
+        { id: "absol-tranche", nom: "Tranche", puissance: 70, categorie: "physique", effet: "Entaille la cible avec précision." }
+    ],
+    aquali: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "vibraqua", nom: "Vibraqua", puissance: 60, categorie: "speciale", effet: "Envoie une vague d’eau vibrante." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    voltali: [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "voltali-cage-eclair", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." },
+        { id: "voltali-fatal-foudre", nom: "Fatal-Foudre", puissance: 110, categorie: "speciale", effet: "Fait tomber une puissante décharge électrique." }
+    ],
+    pyroli: [
+        { id: "flammeche", nom: "Flammèche", puissance: 40, categorie: "speciale", effet: "Envoie une petite flamme." },
+        { id: "pyroli-roue-de-feu", nom: "Roue de Feu", puissance: 60, categorie: "physique", effet: "S’entoure de flammes et percute la cible." },
+        { id: "pyroli-deflagration", nom: "Déflagration", puissance: 110, categorie: "speciale", effet: "Libère une explosion de flammes." }
+    ],
+    raichu: [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "poing-eclair", nom: "Poing-Éclair", puissance: 75, categorie: "physique", effet: "Frappe avec un poing électrique." },
+        { id: "tonnerre", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." }
+    ],
+    gardevoir: [
+        { id: "choc-mental", nom: "Choc Mental", puissance: 50, categorie: "speciale", effet: "Frappe l’esprit de la cible." },
+        { id: "eclat-magique", nom: "Éclat Magique", puissance: 80, categorie: "speciale", effet: "Libère une énergie féerique." },
+        { id: "psyko", nom: "Psyko", puissance: 90, categorie: "speciale", effet: "Libère une puissante onde psychique." }
+    ],
+    jungko: [
+        { id: "tranch-herbe", nom: "Tranch’Herbe", puissance: 55, categorie: "physique", effet: "Lance des feuilles tranchantes." },
+        { id: "jungko-draco-griffe", nom: "Draco-Griffe", puissance: 80, categorie: "physique", effet: "Entaille avec des griffes draconiques." },
+        { id: "jungko-lame-feuille", nom: "Lame-Feuille", puissance: 90, categorie: "physique", effet: "Frappe avec une lame végétale affûtée." }
+    ],
+    "braségali": [
+        { id: "brasegali-flammeche", nom: "Flammèche", puissance: 40, categorie: "speciale", effet: "Envoie une petite flamme." },
+        { id: "brasegali-pied-bruleur", nom: "Pied Brûleur", puissance: 85, categorie: "physique", effet: "Frappe avec un coup de pied enflammé." },
+        { id: "brasegali-close-combat", nom: "Close Combat", puissance: 120, categorie: "physique", effet: "Enchaîne des coups rapprochés." }
+    ],
+    laggron: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "seisme", nom: "Séisme", puissance: 100, categorie: "physique", effet: "Fait trembler le terrain." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    tyranocif: [
+        { id: "morsure", nom: "Morsure", puissance: 60, categorie: "physique", effet: "Mord la cible avec force." },
+        { id: "eboulement", nom: "Éboulement", puissance: 75, categorie: "physique", effet: "Fait tomber des rochers sur la cible." },
+        { id: "tyranocif-machouille", nom: "Mâchouille", puissance: 80, categorie: "physique", effet: "Mord avec une puissante mâchoire." }
+    ],
+    raikou: [
+        { id: "eclair", nom: "Éclair", puissance: 40, categorie: "speciale", effet: "Envoie une décharge électrique." },
+        { id: "vibrobscur", nom: "Vibrobscur", puissance: 80, categorie: "speciale", effet: "Envoie une onde ténébreuse." },
+        { id: "tonnerre", nom: "Tonnerre", puissance: 90, categorie: "speciale", effet: "Foudroie la cible." }
+    ],
+    suicune: [
+        { id: "pistolet-a-o", nom: "Pistolet à O", puissance: 40, categorie: "speciale", effet: "Projette un jet d’eau concentré." },
+        { id: "vent-glace", nom: "Vent Glace", puissance: 55, categorie: "speciale", effet: "Envoie un souffle glacé." },
+        { id: "hydrocanon", nom: "Hydrocanon", puissance: 110, categorie: "speciale", effet: "Libère un puissant torrent d’eau." }
+    ],
+    "ho-oh": [
+        { id: "hooh-roue-de-feu", nom: "Roue de Feu", puissance: 60, categorie: "physique", effet: "S’entoure de flammes et percute la cible." },
+        { id: "hooh-pouvoir-antique", nom: "Pouvoir Antique", puissance: 60, categorie: "speciale", effet: "Attaque avec une énergie venue des temps anciens." },
+        { id: "hooh-feu-sacre", nom: "Feu Sacré", puissance: 100, categorie: "physique", effet: "Enveloppe la cible de flammes sacrées." }
+    ]
+};
 const TITRES_PROGRESSION = [
     { niveau: 1, titre: "Novice" },
     { niveau: 5, titre: "Explorateur" },
@@ -489,8 +981,16 @@ const THEMES_ZONES_AVENTURE = [
     "Récif des étoiles",
     "Citadelle perdue"
 ];
+function forceGardienPourZone(numeroZone) {
+    // Progression continue : zone 1 ≈ 2, zone 50 ≈ 20, zone 100 ≈ 40
+    return Math.max(2, Math.round(1.5 + (numeroZone - 1) * 0.38 + Math.pow(numeroZone / 25, 1.35)));
+}
+
 const ZONES_AVENTURE = [
-    ...ZONES_INITIAL_AVENTURE,
+    ...ZONES_INITIAL_AVENTURE.map((zone, index) => ({
+        ...zone,
+        force: Math.max(zone.force, forceGardienPourZone(index + 1))
+    })),
     ...Array.from(
         { length: NOMBRE_ZONES_AVENTURE - ZONES_INITIAL_AVENTURE.length },
         (_, index) => {
@@ -500,10 +1000,10 @@ const ZONES_AVENTURE = [
                 id: "zone-" + numero,
                 nom: "Zone " + numero + " · " + THEMES_ZONES_AVENTURE[index % THEMES_ZONES_AVENTURE.length],
                 carteId: carte.id,
-                cout: Math.min(29, 20 + Math.floor((numero - ZONES_INITIAL_AVENTURE.length - 1) / 10)),
-                force: Math.min(15, 12 + Math.floor((numero - ZONES_INITIAL_AVENTURE.length) / 16)),
-                pieces: 350 + (numero - ZONES_INITIAL_AVENTURE.length) * 30,
-                energie: Math.min(35, 15 + Math.floor((numero - ZONES_INITIAL_AVENTURE.length - 1) / 4)),
+                cout: Math.min(42, 18 + Math.floor((numero - 1) / 5)),
+                force: forceGardienPourZone(numero),
+                pieces: 280 + (numero - 1) * 18 + Math.floor(forceGardienPourZone(numero) * 8),
+                energie: Math.min(40, 12 + Math.floor((numero - 1) / 4)),
                 symbole: TYPES[carte.type].symbole
             };
         }
@@ -542,8 +1042,12 @@ const PIECES_DEPART = 750;
 
 const piecesEl = document.getElementById("pieces");
 const energieNavEl = document.getElementById("energie-nav");
+const essencesNavEl = document.getElementById("essences-nav");
+let equipeEtendueId = null;
 const statsEl = document.getElementById("stats");
 const galerieCadresEl = document.getElementById("galerie-cadres");
+const resumeEquipePageEl = document.getElementById("resume-equipe-page");
+const grilleEquipePageEl = document.getElementById("grille-equipe-page");
 const progressionGalerieCadresEl = document.getElementById("progression-galerie-cadres");
 const niveauProgressionEl = document.getElementById("niveau-progression");
 const titreProgressionEl = document.getElementById("titre-profil-progression");
@@ -628,6 +1132,10 @@ function etatInitial() {
     return {
         pieces: PIECES_DEPART,
         cartes: {},
+        equipe: [],
+        experiencePokemon: {},
+        essences: 0,
+        ameliorationsPokemon: {},
         annoncesEchange: { date: "", parRarete: {} },
         echangesEchange: { date: "", parRarete: {} },
         aventure: { energie: 100, prochaineRecharge: Date.now() + DUREE_REGEN_AVENTURE, zonesTerminees: [] },
@@ -700,6 +1208,27 @@ function partieMemoireValide(partie) {
         );
 }
 
+function normaliserAmeliorationsPokemon(source) {
+    if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+    const resultat = {};
+    Object.entries(source).forEach(([id, donnees]) => {
+        if (!CARTES.some((carte) => carte.id === id) || !donnees || typeof donnees !== "object") return;
+        const stats = {};
+        ["pv", "attaque", "defense", "attaqueSpeciale", "vitesse"].forEach((stat) => {
+            const niveau = donnees.stats && Number.isInteger(donnees.stats[stat]) ? donnees.stats[stat] : 0;
+            stats[stat] = Math.max(0, Math.min(NIVEAUX_AMELIORATION_MAX, niveau));
+        });
+        const attaques = {};
+        if (donnees.attaques && typeof donnees.attaques === "object" && !Array.isArray(donnees.attaques)) {
+            Object.entries(donnees.attaques).forEach(([attaqueId, niveau]) => {
+                if (Number.isInteger(niveau) && niveau >= 0 && niveau <= 2) attaques[attaqueId] = niveau;
+            });
+        }
+        resultat[id] = { stats, attaques };
+    });
+    return resultat;
+}
+
 function normaliserEtat(lu) {
     if (!lu || typeof lu.pieces !== "number" || typeof lu.cartes !== "object" || lu.cartes === null) {
         return null;
@@ -751,6 +1280,14 @@ function normaliserEtat(lu) {
     return {
         pieces: lu.pieces,
         cartes: lu.cartes,
+        equipe: Array.isArray(lu.equipe)
+            ? [...new Set(lu.equipe.filter((id) => typeof id === "string" && CARTES.some((carte) => carte.id === id) && (lu.cartes[id] || 0) > 0))].slice(0, 3)
+            : [],
+        experiencePokemon: lu.experiencePokemon && typeof lu.experiencePokemon === "object" && !Array.isArray(lu.experiencePokemon)
+            ? Object.fromEntries(Object.entries(lu.experiencePokemon).filter(([id, xp]) => CARTES.some((carte) => carte.id === id) && Number.isSafeInteger(xp) && xp >= 0).map(([id, xp]) => [id, Math.min(xp, XP_MAX)]))
+            : {},
+        essences: Number.isSafeInteger(lu.essences) && lu.essences >= 0 ? Math.min(lu.essences, 100000000) : 0,
+        ameliorationsPokemon: normaliserAmeliorationsPokemon(lu.ameliorationsPokemon),
         annoncesEchange: annoncesValides ? lu.annoncesEchange : { date: "", parRarete: {} },
         echangesEchange: echangesValides ? lu.echangesEchange : { date: "", parRarete: {} },
         aventure: lu.aventure
@@ -906,7 +1443,7 @@ function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
     const nomImage = encodeURIComponent(carte.id) + ".png";
-    image.src = nomImage;
+    image.src = "images/pokemon/" + nomImage;
     image.addEventListener("error", () => {
         if (!image.dataset.repli) {
             image.dataset.repli = "images/pokemon";
@@ -986,12 +1523,12 @@ function valeurObjectifProgression(mesure) {
     return 0;
 }
 
-function ajouterExperience(points) {
-    if (!Number.isSafeInteger(points) || points <= 0) return;
+function ajouterExperienceJoueur(points) {
+    if (!Number.isSafeInteger(points) || points <= 0) return 0;
 
     const ancienNiveau = calculerNiveau(etat.progression.xp).niveau;
     const xpGagne = Math.min(points, XP_MAX - etat.progression.xp);
-    if (xpGagne <= 0) return;
+    if (xpGagne <= 0) return 0;
     etat.progression.xp += xpGagne;
     notificationsProgression.push("+" + xpGagne + " XP.");
     const nouveauNiveau = calculerNiveau(etat.progression.xp).niveau;
@@ -1010,6 +1547,14 @@ function ajouterExperience(points) {
             "Niveau " + nouveauNiveau + " atteint : +" + piecesGagnees + " pièces."
         );
     }
+    return xpGagne;
+}
+
+
+function ajouterExperience(points) {
+    if (!Number.isSafeInteger(points) || points <= 0) return;
+    ajouterExperienceJoueur(points);
+    ajouterExperienceEquipe(points);
 }
 
 function actualiserObjectifsProgression() {
@@ -1272,6 +1817,13 @@ function renderEnergieAventure() {
     );
 }
 
+function renderEssences() {
+    if (!essencesNavEl) return;
+    essencesNavEl.textContent = "✧ " + (etat.essences || 0);
+    essencesNavEl.title = "Essences disponibles pour entraîner tes Pokémon";
+    essencesNavEl.setAttribute("aria-label", (etat.essences || 0) + " Essences disponibles");
+}
+
 function renderProgressionZonesAventure() {
     const zonesExplorees = etat.aventure.zonesTerminees.length;
     const totalZones = ZONES_AVENTURE.length;
@@ -1315,6 +1867,338 @@ function renderStats() {
     });
 
     statsEl.append(barre, chiffres, parRarete, creerResumeProgression());
+}
+
+const BASE_STATS_PAR_RARETE = {
+    commune: 42,
+    "peu-commune": 52,
+    rare: 64,
+    epique: 78,
+    legendaire: 92
+};
+
+function variationStatStable(id, indexStat) {
+    let hash = 0;
+    const cle = id + ":" + indexStat;
+    for (let i = 0; i < cle.length; i += 1) hash = (hash * 31 + cle.charCodeAt(i)) >>> 0;
+    return (hash % 17) - 8;
+}
+
+function statsEffectivesPokemon(id) {
+    const carte = CARTES.find((candidate) => candidate.id === id);
+    const cles = ["pv", "attaque", "defense", "attaqueSpeciale", "vitesse"];
+    if (!carte) {
+        return Object.fromEntries(cles.map((cle) => [cle, 0]));
+    }
+    const base = BASE_STATS_PAR_RARETE[carte.rarete] || 42;
+    const niveau = calculerNiveau(experiencePokemon(id)).niveau;
+    const multiplicateurNiveau = 1 + (niveau - 1) * 0.018;
+    const ameliorations = ameliorationsPokemon(id);
+    const resultat = {};
+    cles.forEach((cle, index) => {
+        const variation = variationStatStable(id, index);
+        const bonusPourcent = BONUS_STATS[ameliorations.stats[cle] || 0] || 0;
+        resultat[cle] = Math.round((base + variation) * multiplicateurNiveau * (1 + bonusPourcent / 100));
+    });
+    return resultat;
+}
+
+const LIBELLES_STATS_EQUIPE = [
+    ["pv", "PV", "Points de vie"],
+    ["attaque", "Attaque", "Attaque"],
+    ["defense", "Défense", "Défense"],
+    ["attaqueSpeciale", "Att. spéciale", "Attaque spéciale"],
+    ["vitesse", "Vitesse", "Vitesse"]
+];
+
+function pointsForValues(valeurs, _points, cx, cy, rayon, total) {
+    return valeurs.map((valeur, index) => {
+        const angle = (-Math.PI / 2) + index * (Math.PI * 2 / total);
+        const facteur = Math.max(0.035, Math.min(1, valeur));
+        return [cx + Math.cos(angle) * rayon * facteur, cy + Math.sin(angle) * rayon * facteur];
+    });
+}
+
+function creerPanneauGraphiquesInteractifs(id, ameliorations) {
+    const stats = statsEffectivesPokemon(id);
+    const maximumAffichage = 140;
+    const nomPokemon = CARTES.find((c) => c.id === id)?.nom || "ce Pokémon";
+    const paliers = Object.values(ameliorations.stats || {}).reduce((total, valeur) => total + (valeur || 0), 0);
+    const panneau = el("div", "panneau-graphiques-equipe");
+    const outils = el("div", "outils-graphiques-equipe");
+    const boutonRadar = el("button", "bouton secondaire actif-graphique", "Radar");
+    const boutonBarres = el("button", "bouton secondaire", "Barres");
+    const boutonMixte = el("button", "bouton secondaire", "Les deux");
+    boutonRadar.type = "button";
+    boutonBarres.type = "button";
+    boutonMixte.type = "button";
+    outils.append(boutonRadar, boutonBarres, boutonMixte);
+    const infoActive = el("p", "info-stat-active-equipe", "Survole ou clique une stat pour la détailler.");
+    const zoneRadar = el("div", "zone-radar-equipe");
+    const zoneBarres = el("div", "barres-stats-equipe");
+    zoneBarres.hidden = true;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 360 300");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Diagramme radar interactif des statistiques de " + nomPokemon);
+    svg.classList.add("diagramme-stats-equipe");
+    const cx = 180, cy = 135, rayon = 92;
+    const creer = (tag, attrs, texte) => {
+        const node = document.createElementNS(svgNS, tag);
+        Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, String(value)));
+        if (texte !== undefined) node.textContent = texte;
+        return node;
+    };
+    const points = (facteur) => LIBELLES_STATS_EQUIPE.map((_, index) => {
+        const angle = (-Math.PI / 2) + index * (Math.PI * 2 / LIBELLES_STATS_EQUIPE.length);
+        return [cx + Math.cos(angle) * rayon * facteur, cy + Math.sin(angle) * rayon * facteur];
+    });
+    [0.25, 0.5, 0.75, 1].forEach((niveau) => {
+        svg.append(creer("polygon", { points: points(niveau).map((p) => p.join(",")).join(" "), class: "grille-radar-equipe" }));
+    });
+    points(1).forEach(([x, y]) => svg.append(creer("line", { x1: cx, y1: cy, x2: x, y2: y, class: "axe-radar-equipe" })));
+    const valeurs = LIBELLES_STATS_EQUIPE.map(([cle]) => stats[cle] || 0);
+    const facteurs = valeurs.map((valeur) => Math.max(0.04, Math.min(1, valeur / maximumAffichage)));
+    const coords = pointsForValues(facteurs, null, cx, cy, rayon, LIBELLES_STATS_EQUIPE.length);
+    const surface = creer("polygon", { points: coords.map((p) => p.join(",")).join(" "), class: "surface-radar-equipe" });
+    svg.append(surface);
+
+    const pointsInteractifs = [];
+    const barresInteractives = [];
+    let indexActif = null;
+
+    const majSelection = (index) => {
+        indexActif = index;
+        pointsInteractifs.forEach((point, i) => {
+            point.classList.toggle("point-radar-actif", i === index);
+            point.setAttribute("r", i === index ? "8" : "5");
+        });
+        barresInteractives.forEach((barre, i) => {
+            barre.classList.toggle("barre-stat-active", i === index);
+        });
+        if (index === null) {
+            infoActive.textContent = "Survole ou clique une stat pour la détailler.";
+            return;
+        }
+        const [cle, court, long] = LIBELLES_STATS_EQUIPE[index];
+        const niveauStat = ameliorations.stats[cle] || 0;
+        const bonus = BONUS_STATS[niveauStat] || 0;
+        infoActive.innerHTML = "<strong>" + long + "</strong> : <span>" + valeurs[index] + "</span> · bonus entraînement +" + bonus + "% (niv. " + niveauStat + "/4)";
+    };
+
+    LIBELLES_STATS_EQUIPE.forEach(([cle, court, long], index) => {
+        const angle = (-Math.PI / 2) + index * (Math.PI * 2 / LIBELLES_STATS_EQUIPE.length);
+        const xLabel = cx + Math.cos(angle) * 122;
+        const yLabel = cy + Math.sin(angle) * 122;
+        const anchor = xLabel < cx - 10 ? "end" : (xLabel > cx + 10 ? "start" : "middle");
+        const label = creer("text", {
+            x: xLabel,
+            y: yLabel - 6,
+            class: "label-radar-equipe",
+            "text-anchor": anchor,
+            "dominant-baseline": "middle"
+        }, court);
+        const valeurTexte = creer("text", {
+            x: xLabel,
+            y: yLabel + 10,
+            class: "valeur-radar-equipe",
+            "text-anchor": anchor,
+            "dominant-baseline": "middle"
+        }, String(valeurs[index]));
+        svg.append(label, valeurTexte);
+
+        const [x, y] = coords[index];
+        const hit = creer("circle", {
+            cx: x,
+            cy: y,
+            r: 16,
+            class: "hit-radar-equipe"
+        });
+        const point = creer("circle", {
+            cx: x,
+            cy: y,
+            r: 5,
+            class: "point-radar-equipe",
+            "data-stat": cle
+        });
+        point.style.setProperty("--delai", (index * 60) + "ms");
+        const activer = () => majSelection(index);
+        hit.addEventListener("mouseenter", activer);
+        hit.addEventListener("focus", activer);
+        hit.addEventListener("click", (event) => {
+            event.stopPropagation();
+            majSelection(indexActif === index ? null : index);
+        });
+        hit.setAttribute("tabindex", "0");
+        hit.setAttribute("role", "button");
+        hit.setAttribute("aria-label", long + " : " + valeurs[index]);
+        svg.append(hit, point);
+        pointsInteractifs.push(point);
+
+        const ligne = el("div", "barre-stat-equipe");
+        ligne.tabIndex = 0;
+        ligne.setAttribute("role", "button");
+        ligne.setAttribute("aria-label", long + " : " + valeurs[index]);
+        const etiquette = el("div", "etiquette-barre-stat");
+        etiquette.append(el("strong", "", court), el("span", "", String(valeurs[index])));
+        const piste = el("div", "piste-barre-stat");
+        const remplissage = el("div", "remplissage-barre-stat");
+        const pourcent = Math.max(4, Math.min(100, Math.round((valeurs[index] / maximumAffichage) * 100)));
+        remplissage.style.setProperty("--largeur-cible", pourcent + "%");
+        remplissage.style.setProperty("--delai", (index * 70) + "ms");
+        piste.append(remplissage);
+        ligne.append(etiquette, piste);
+        ligne.addEventListener("mouseenter", activer);
+        ligne.addEventListener("focus", activer);
+        ligne.addEventListener("click", (event) => {
+            event.stopPropagation();
+            majSelection(indexActif === index ? null : index);
+        });
+        zoneBarres.append(ligne);
+        barresInteractives.push(ligne);
+    });
+
+    svg.append(creer("text", {
+        x: cx,
+        y: 285,
+        class: "legende-radar-equipe",
+        "text-anchor": "middle"
+    }, "Stats effectives · entraînement " + paliers + "/20 · clique pour figer"));
+    zoneRadar.append(svg);
+
+    const appliquerVue = (mode) => {
+        zoneRadar.hidden = mode === "barres";
+        zoneBarres.hidden = mode === "radar";
+        boutonRadar.classList.toggle("actif-graphique", mode === "radar" || mode === "mixte");
+        boutonBarres.classList.toggle("actif-graphique", mode === "barres" || mode === "mixte");
+        boutonMixte.classList.toggle("actif-graphique", mode === "mixte");
+        if (mode === "mixte") {
+            zoneRadar.hidden = false;
+            zoneBarres.hidden = false;
+        }
+    };
+    boutonRadar.addEventListener("click", (event) => { event.stopPropagation(); appliquerVue("radar"); });
+    boutonBarres.addEventListener("click", (event) => { event.stopPropagation(); appliquerVue("barres"); });
+    boutonMixte.addEventListener("click", (event) => { event.stopPropagation(); appliquerVue("mixte"); });
+
+    panneau.append(outils, infoActive, zoneRadar, zoneBarres);
+    requestAnimationFrame(() => panneau.classList.add("panneau-graphiques-pret"));
+    return panneau;
+}
+
+function renderEquipe() {
+    if (!resumeEquipePageEl || !grilleEquipePageEl) return;
+    const nombre = etat.equipe.length;
+    resumeEquipePageEl.textContent = nombre + " / 3 Pokémon sélectionnés";
+    grilleEquipePageEl.replaceChildren();
+
+    if (!nombre) {
+        const vide = el("article", "equipe-page-vide");
+        vide.append(
+            el("div", "symbole-equipe-vide", "✦"),
+            el("h3", "", "Ton équipe est encore vide"),
+            el("p", "", "Ouvre une fiche dans le Pokédex et sélectionne « Ajouter à l’équipe ». Tu peux choisir jusqu’à trois espèces."),
+        );
+        grilleEquipePageEl.append(vide);
+        return;
+    }
+
+    const ordreAffichage = [...etat.equipe];
+    if (equipeEtendueId && ordreAffichage.includes(equipeEtendueId)) {
+        ordreAffichage.sort((a, b) => {
+            if (a === equipeEtendueId) return -1;
+            if (b === equipeEtendueId) return 1;
+            return etat.equipe.indexOf(a) - etat.equipe.indexOf(b);
+        });
+    }
+
+    ordreAffichage.forEach((id) => {
+        const carte = CARTES.find((candidate) => candidate.id === id);
+        if (!carte) return;
+        const article = el("article", "carte-equipe-page");
+        peindre(article, carte);
+        const entete = el("div", "entete-carte-equipe-page");
+        entete.append(el("span", "rarete-equipe-page", RARETES[carte.rarete].label));
+        const art = creerArtPokemon(carte);
+        art.classList.add("art-equipe-page");
+        const nom = el("h3", "", carte.nom);
+        const type = el("p", "type-equipe-page", carte.type);
+        const xp = experiencePokemon(id);
+        const progression = calculerNiveau(xp);
+        const niveau = el("div", "niveau-equipe-page");
+        niveau.append(
+            el("strong", "", "Niveau " + progression.niveau),
+            el("span", "", progression.niveau >= NIVEAU_MAX
+                ? "Niveau maximum · " + xp.toLocaleString("fr-FR") + " XP"
+                : xp.toLocaleString("fr-FR") + " XP au total · " + progression.xpRestant + "/" + progression.xpRequis + " vers le prochain niveau")
+        );
+        const barre = el("progress", "barre-xp-equipe-page");
+        barre.max = progression.niveau >= NIVEAU_MAX ? 1 : progression.xpRequis;
+        barre.value = progression.niveau >= NIVEAU_MAX ? 1 : progression.xpRestant;
+        barre.setAttribute("aria-label", "Expérience de " + carte.nom);
+        const ameliorations = ameliorationsPokemon(id);
+        const paliersStats = Object.values(ameliorations.stats).reduce((total, valeur) => total + valeur, 0);
+        const resumeAmeliorations = el("p", "resume-ameliorations-equipe-page", "Entraînement : " + paliersStats + "/20 améliorations de statistiques · " + Object.values(ameliorations.attaques).filter((valeur) => valeur > 0).length + " attaques améliorées");
+        const actions = el("div", "actions-equipe-page");
+        const estEtendue = equipeEtendueId === id;
+        article.classList.toggle("carte-equipe-etendue", estEtendue);
+        article.setAttribute("aria-expanded", String(estEtendue));
+        const basculerDetails = () => {
+            equipeEtendueId = equipeEtendueId === id ? null : id;
+            renderEquipe();
+        };
+        const boutonStats = el("button", "bouton bouton-diagramme-equipe", estEtendue ? "Masquer le diagramme" : "Voir le diagramme des stats");
+        boutonStats.type = "button";
+        boutonStats.addEventListener("click", (event) => {
+            event.stopPropagation();
+            basculerDetails();
+        });
+        const gerer = el("button", "bouton", "Fiche et attaques");
+        gerer.type = "button";
+        gerer.addEventListener("click", (event) => { event.stopPropagation(); ouvrirDetail(id); });
+        const retirer = el("button", "bouton secondaire", "Retirer");
+        retirer.type = "button";
+        retirer.addEventListener("click", (event) => {
+            event.stopPropagation();
+            etat.equipe = etat.equipe.filter((membre) => membre !== id);
+            if (equipeEtendueId === id) equipeEtendueId = null;
+            sauver();
+            renderEquipe();
+            renderMiniJeu();
+        });
+        actions.append(boutonStats, gerer, retirer);
+        article.append(entete, art, nom, type, niveau, barre, resumeAmeliorations, actions);
+        if (estEtendue) {
+            const entrainement = el("section", "detail-entrainement-equipe");
+            entrainement.append(el("h4", "", "Graphiques des statistiques"));
+            entrainement.append(creerPanneauGraphiquesInteractifs(id, ameliorations));
+            entrainement.append(el("h4", "sous-titre-entrainement-equipe", "Entraînement"));
+            const commandes = el("div", "commandes-entrainement-equipe");
+            LIBELLES_STATS_EQUIPE.forEach(([cle, , libelle]) => {
+                const niveauStat = ameliorations.stats[cle] || 0;
+                const ligne = el("div", "ligne-entrainement-equipe");
+                const info = el("div", "info-entrainement-equipe");
+                info.append(el("strong", "", libelle), el("span", "", "+" + BONUS_STATS[niveauStat] + "% · Niveau " + niveauStat + "/4"));
+                const bouton = el("button", "bouton secondaire", niveauStat >= 4 ? "Maximum" : "Améliorer · " + COUTS_STATS[niveauStat] + " ✧");
+                bouton.type = "button";
+                bouton.disabled = niveauStat >= 4 || (etat.essences || 0) < COUTS_STATS[niveauStat];
+                bouton.addEventListener("click", (event) => { event.stopPropagation(); acheterAmeliorationStat(id, cle, true); });
+                ligne.append(info, bouton);
+                commandes.append(ligne);
+            });
+            entrainement.append(commandes);
+            article.append(entrainement);
+        }
+        grilleEquipePageEl.append(article);
+    });
+
+    for (let index = nombre; index < 3; index += 1) {
+        const emplacement = el("div", "emplacement-equipe-page");
+        emplacement.append(el("span", "", "+"), el("strong", "", "Emplacement libre"), el("small", "", "Choisis un Pokémon dans le Pokédex"));
+        grilleEquipePageEl.append(emplacement);
+    }
 }
 
 function renderProgression() {
@@ -1909,6 +2793,7 @@ function renderCarteAventure() {
         );
 
         if (debloquee) {
+            article.append(el("p", "force-zone-aventure", "Force du gardien " + zone.force));
             const bouton = el("button", "bouton zone-aventure-bouton", terminee ? "Rejouer · " + zone.cout + " énergie" : "Affronter · " + zone.cout + " énergie");
             bouton.type = "button";
             bouton.dataset.zoneAventure = zone.id;
@@ -1945,12 +2830,178 @@ const AVANTAGES_TYPES = {
     Acier: ["Fée", "Glace", "Roche"]
 };
 
+const FAIBLESSES_TYPES = {
+    Normal: ["Combat"], Feu: ["Eau", "Sol", "Roche"], Eau: ["Plante", "Électrik"],
+    Plante: ["Feu", "Glace", "Poison", "Vol", "Insecte"], "Électrik": ["Sol"],
+    Glace: ["Feu", "Combat", "Roche", "Acier"], Combat: ["Vol", "Psy", "Fée"],
+    Poison: ["Sol", "Psy"], Sol: ["Eau", "Plante", "Glace"], Vol: ["Électrik", "Glace", "Roche"],
+    Psy: ["Insecte", "Spectre", "Ténèbres"], Insecte: ["Feu", "Vol", "Roche"],
+    Roche: ["Eau", "Plante", "Combat", "Sol", "Acier"], Spectre: ["Spectre", "Ténèbres"],
+    Dragon: ["Glace", "Dragon", "Fée"], "Ténèbres": ["Combat", "Insecte", "Fée"],
+    Acier: ["Feu", "Combat", "Sol"], "Fée": ["Poison", "Acier"]
+};
+const RESISTANCES_TYPES = {
+    Normal: [], Feu: ["Feu", "Plante", "Glace", "Insecte", "Acier", "Fée"],
+    Eau: ["Feu", "Eau", "Glace", "Acier"], Plante: ["Eau", "Électrik", "Plante", "Sol"],
+    "Électrik": ["Électrik", "Vol", "Acier"], Glace: ["Glace"],
+    Combat: ["Insecte", "Roche", "Ténèbres"], Poison: ["Plante", "Combat", "Poison", "Insecte", "Fée"],
+    Sol: ["Poison", "Roche"], Vol: ["Plante", "Combat", "Insecte"],
+    Psy: ["Combat", "Psy"], Insecte: ["Plante", "Combat", "Sol"],
+    Roche: ["Normal", "Feu", "Poison", "Vol"], Spectre: ["Poison", "Insecte"],
+    Dragon: ["Feu", "Eau", "Électrik", "Plante"], "Ténèbres": ["Spectre", "Ténèbres"],
+    Acier: ["Normal", "Plante", "Glace", "Vol", "Psy", "Insecte", "Roche", "Dragon", "Acier", "Fée"],
+    "Fée": ["Combat", "Insecte", "Ténèbres"]
+};
+const IMMUNITES_TYPES = {
+    Normal: ["Spectre"], Sol: ["Électrik"], Vol: ["Sol"], Spectre: ["Normal", "Combat"],
+    "Ténèbres": ["Psy"], Acier: ["Poison"], "Fée": ["Dragon"]
+};
+
+function multiplicateurTypeAttaque(typeAttaque, typeDefense) {
+    if ((IMMUNITES_TYPES[typeDefense] || []).includes(typeAttaque)) return 0;
+    if ((FAIBLESSES_TYPES[typeDefense] || []).includes(typeAttaque)) return 1.5;
+    if ((RESISTANCES_TYPES[typeDefense] || []).includes(typeAttaque)) return 0.5;
+    return 1;
+}
+
+function classeEfficaciteType(multiplicateur) {
+    if (multiplicateur === 0) return "immunite";
+    if (multiplicateur > 1) return "super-efficace";
+    if (multiplicateur < 1) return "peu-efficace";
+    return "neutre";
+}
+
+function libelleEfficaciteType(multiplicateur) {
+    if (multiplicateur === 0) return "Sans effet";
+    if (multiplicateur > 1) return "Super efficace";
+    if (multiplicateur < 1) return "Peu efficace";
+    return "Efficacité normale";
+}
+
+function creerRoueTypes(typeDefense) {
+    const types = Object.keys(TYPES);
+    const svgNS = "http://www.w3.org/2000/svg";
+    const conteneur = el("div", "roue-types-combat");
+    const titre = el("h4", "titre-roue-types", "Roue des types");
+    const sousTitre = el("p", "sous-titre-roue-types", "Contre " + typeDefense + " · clique un type pour le détail");
+    const info = el("p", "info-roue-types", "Les types en vert sont super efficaces contre ce gardien.");
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 320 320");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Roue des types contre " + typeDefense);
+    svg.classList.add("svg-roue-types");
+    const creer = (tag, attrs, texte) => {
+        const node = document.createElementNS(svgNS, tag);
+        Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, String(value)));
+        if (texte !== undefined) node.textContent = texte;
+        return node;
+    };
+    const cx = 160, cy = 160, rayonExterne = 132, rayonInterne = 48;
+    svg.append(creer("circle", { cx, cy, r: rayonExterne + 8, class: "fond-roue-types" }));
+    types.forEach((typeAttaque, index) => {
+        const debut = (-Math.PI / 2) + index * (Math.PI * 2 / types.length);
+        const fin = debut + (Math.PI * 2 / types.length);
+        const multiplicateur = multiplicateurTypeAttaque(typeAttaque, typeDefense);
+        const classe = classeEfficaciteType(multiplicateur);
+        const x1 = cx + Math.cos(debut) * rayonInterne;
+        const y1 = cy + Math.sin(debut) * rayonInterne;
+        const x2 = cx + Math.cos(debut) * rayonExterne;
+        const y2 = cy + Math.sin(debut) * rayonExterne;
+        const x3 = cx + Math.cos(fin) * rayonExterne;
+        const y3 = cy + Math.sin(fin) * rayonExterne;
+        const x4 = cx + Math.cos(fin) * rayonInterne;
+        const y4 = cy + Math.sin(fin) * rayonInterne;
+        const grandArc = (fin - debut) > Math.PI ? 1 : 0;
+        const d = [
+            "M", x1, y1,
+            "L", x2, y2,
+            "A", rayonExterne, rayonExterne, 0, grandArc, 1, x3, y3,
+            "L", x4, y4,
+            "A", rayonInterne, rayonInterne, 0, grandArc, 0, x1, y1,
+            "Z"
+        ].join(" ");
+        const secteur = creer("path", {
+            d,
+            class: "secteur-roue-types " + classe,
+            "data-type": typeAttaque,
+            tabindex: "0",
+            role: "button",
+            "aria-label": typeAttaque + " : " + libelleEfficaciteType(multiplicateur)
+        });
+        secteur.style.setProperty("--couleur-type", TYPES[typeAttaque].couleur);
+        const activer = () => {
+            info.innerHTML = "<strong>" + TYPES[typeAttaque].symbole + " " + typeAttaque
+                + "</strong> → " + typeDefense + " : <span class=\"eff-" + classe + "\">"
+                + libelleEfficaciteType(multiplicateur) + " (×" + multiplicateur + ")</span>";
+            svg.querySelectorAll(".secteur-roue-types").forEach((node) => node.classList.remove("secteur-actif"));
+            secteur.classList.add("secteur-actif");
+        };
+        secteur.addEventListener("mouseenter", activer);
+        secteur.addEventListener("focus", activer);
+        secteur.addEventListener("click", (event) => { event.stopPropagation(); activer(); });
+        svg.append(secteur);
+        const angleMilieu = (debut + fin) / 2;
+        const xr = cx + Math.cos(angleMilieu) * ((rayonInterne + rayonExterne) / 2);
+        const yr = cy + Math.sin(angleMilieu) * ((rayonInterne + rayonExterne) / 2);
+        svg.append(creer("text", {
+            x: xr,
+            y: yr,
+            class: "label-secteur-roue",
+            "text-anchor": "middle",
+            "dominant-baseline": "middle"
+        }, TYPES[typeAttaque].symbole));
+    });
+    svg.append(creer("circle", { cx, cy, r: rayonInterne - 2, class: "centre-roue-types" }));
+    svg.append(creer("text", {
+        x: cx,
+        y: cy - 6,
+        class: "centre-roue-symbole",
+        "text-anchor": "middle",
+        "dominant-baseline": "middle"
+    }, TYPES[typeDefense]?.symbole || "●"));
+    svg.append(creer("text", {
+        x: cx,
+        y: cy + 14,
+        class: "centre-roue-nom",
+        "text-anchor": "middle",
+        "dominant-baseline": "middle"
+    }, typeDefense));
+    conteneur.append(titre, sousTitre, svg, info);
+    const legende = el("div", "legende-roue-types");
+    [
+        ["super-efficace", "Super efficace"],
+        ["neutre", "Normal"],
+        ["peu-efficace", "Peu efficace"],
+        ["immunite", "Sans effet"]
+    ].forEach(([classe, texte]) => {
+        const item = el("span", "item-legende-roue " + classe);
+        item.textContent = texte;
+        legende.append(item);
+    });
+    conteneur.append(legende);
+    return conteneur;
+}
+
 function puissanceCarteAventure(carte, adversaire) {
     const indiceRarete = ORDRE_RARETES.indexOf(carte.rarete);
-    let puissance = indiceRarete * 2 + 2;
-    if (AVANTAGES_TYPES[carte.type] && AVANTAGES_TYPES[carte.type].includes(adversaire.type)) puissance += 4;
+    const niveau = calculerNiveau(experiencePokemon(carte.id)).niveau;
+    let puissance = indiceRarete * 2 + 2 + Math.floor((niveau - 1) / 5);
+    const multiplicateur = multiplicateurTypeAttaque(carte.type, adversaire.type);
+    if (multiplicateur > 1) puissance += 5;
+    else if (multiplicateur === 0) puissance -= 3;
+    else if (multiplicateur < 1) puissance -= 1;
     if (carte.type === adversaire.type) puissance += 1;
-    return puissance;
+    puissance += Math.floor((bonusStatPokemon(carte.id, "attaque") + bonusStatPokemon(carte.id, "attaqueSpeciale")) / 4);
+    return Math.max(1, puissance);
+}
+
+function pointsDeVieGardien(zone) {
+    const index = Math.max(0, ZONES_AVENTURE.findIndex((candidate) => candidate.id === zone.id));
+    return Math.round(95 + zone.force * 9 + index * 2.2);
+}
+
+function degatsBaseGardien(zone) {
+    return 11 + zone.force + Math.floor(zone.force / 4);
 }
 
 function renderCombatAventure(zoneId) {
@@ -1978,20 +3029,22 @@ function renderCombatAventure(zoneId) {
         enTeteGardien,
         creerArtPokemon(adversaire),
         el("h3", "", adversaire.nom),
-        el("span", "badge", adversaire.type + " · " + RARETES[adversaire.rarete].label)
+        el("span", "badge", adversaire.type + " · " + RARETES[adversaire.rarete].label),
+        el("p", "resume-force-gardien", "PV estimés " + pointsDeVieGardien(zone) + " · Dégâts de base ≈ " + degatsBaseGardien(zone))
     );
 
     const cartesPossedees = CARTES
-        .filter((candidate) => (etat.cartes[candidate.id] || 0) > 0)
+        .filter((candidate) => estDansEquipe(candidate.id) && (etat.cartes[candidate.id] || 0) > 0)
         .sort((a, b) => puissanceCarteAventure(b, adversaire) - puissanceCarteAventure(a, adversaire))
         .slice(0, 6);
 
     const choix = el("div", "choix-combat-aventure");
     if (!cartesPossedees.length) {
-        choix.append(el("p", "vide", "Tu n’as aucune carte obtenue. Ouvre un booster pour constituer ton équipe."));
+        choix.append(el("p", "vide", etat.equipe.length ? "Ton équipe ne contient aucun Pokémon disponible." : "Ajoute jusqu’à 3 Pokémon depuis les fiches de ton Pokédex avant de combattre."));
     } else {
         cartesPossedees.forEach((carte) => {
             const puissance = puissanceCarteAventure(carte, adversaire);
+            const multiplicateur = multiplicateurTypeAttaque(carte.type, adversaire.type);
             const bouton = el("button", "carte-poke choix-aventure");
             bouton.type = "button";
             bouton.dataset.combatAventure = carte.id;
@@ -2001,7 +3054,8 @@ function renderCombatAventure(zoneId) {
                 el("div", "carte-haut", "Puissance " + puissance),
                 creerArtPokemon(carte),
                 el("h3", "", carte.nom),
-                el("span", "badge", carte.type + " · " + RARETES[carte.rarete].label)
+                el("span", "badge", carte.type + " · " + RARETES[carte.rarete].label),
+                el("span", "badge-efficacite-choix " + classeEfficaciteType(multiplicateur), libelleEfficaciteType(multiplicateur))
             );
             choix.append(bouton);
         });
@@ -2011,7 +3065,7 @@ function renderCombatAventure(zoneId) {
     retour.type = "button";
     retour.dataset.retourAventure = "1";
 
-    duel.append(carteAdversaire);
+    duel.append(carteAdversaire, creerRoueTypes(adversaire.type));
     bloc.append(duel, el("h4", "", "Choisis ton Pokémon"), choix, retour);
     contenuJeu.append(bloc);
 }
@@ -2026,6 +3080,7 @@ function affronterZoneAventure(zoneId, carteId) {
         || !zoneDebloquee(zoneIndex)
         || !carte
         || (etat.cartes[carte.id] || 0) <= 0
+        || !estDansEquipe(carte.id)
     ) return;
     if (etat.aventure.energie < zone.cout) {
         messageJeu.textContent = "Énergie insuffisante : cette zone coûte " + zone.cout + " points.";
@@ -2054,8 +3109,9 @@ function montrerAnimationCombatAventure(resultat) {
     progressionJeu.textContent = etat.aventure.zonesTerminees.length
         + "/" + ZONES_AVENTURE.length + " zones explorées";
 
-    const pointsDeVieJoueur = 90 + resultat.puissance * 5;
-    const pointsDeVieAdversaire = 90 + resultat.zone.force * 6;
+    const multiplicateurPv = 1 + bonusStatPokemon(resultat.carte.id, "pv") / 100;
+    const pointsDeVieJoueur = Math.round((90 + resultat.puissance * 5) * multiplicateurPv);
+    const pointsDeVieAdversaire = pointsDeVieGardien(resultat.zone);
     combatAventureActif = {
         ...resultat,
         ambiancePrecedente: ["ambiance-matin", "ambiance-jour", "ambiance-soir", "ambiance-nuit"]
@@ -2067,7 +3123,8 @@ function montrerAnimationCombatAventure(resultat) {
         tour: 1,
         bloque: false,
         termine: false,
-        animation: "",
+        animation: "entree",
+        fx: { type: "entree" },
         action: "Le gardien apparaît. À toi de jouer !"
     };
     combatAventureActif.ambiancePrecedente.forEach((ambiance) => document.body.classList.remove(ambiance));
@@ -2079,11 +3136,19 @@ function creerJaugeVieCombat(nom, pointsDeVie, maximum, camp) {
     const panneau = el("div", "jauge-vie-combat " + camp);
     const entete = el("div", "entete-jauge-vie-combat");
     entete.append(el("strong", "", nom), el("span", "", pointsDeVie + " / " + maximum + " PV"));
+    const piste = el("div", "piste-vie-combat");
+    const remplissage = el("div", "remplissage-vie-combat");
+    const ratio = maximum > 0 ? Math.max(0, Math.min(100, (pointsDeVie / maximum) * 100)) : 0;
+    remplissage.style.width = ratio + "%";
+    if (ratio <= 25) remplissage.classList.add("critique");
+    else if (ratio <= 50) remplissage.classList.add("faible");
+    piste.append(remplissage);
     const barre = el("progress", "barre-vie-combat");
     barre.max = maximum;
     barre.value = pointsDeVie;
     barre.setAttribute("aria-label", "Points de vie de " + nom);
-    panneau.append(entete, barre);
+    barre.hidden = true;
+    panneau.append(entete, piste, barre);
     return panneau;
 }
 
@@ -2091,9 +3156,12 @@ function dessinerAreneCombatAventure() {
     const combat = combatAventureActif;
     if (!combat) return;
     const ancienneArene = document.querySelector(".combat-plein-ecran");
+    // L'animation d'entrée ne doit jouer qu'à l'ouverture initiale du combat.
+    // Sinon, chaque attaque fait brièvement réapparaître l'écran situé derrière l'arène.
+    const miseAJourCombat = Boolean(ancienneArene);
     if (ancienneArene) ancienneArene.remove();
 
-    const arene = el("section", "arene-combat-aventure combat-plein-ecran");
+    const arene = el("section", "arene-combat-aventure combat-plein-ecran" + (miseAJourCombat ? " mise-a-jour-combat" : ""));
     arene.setAttribute("role", "dialog");
     arene.setAttribute("aria-modal", "true");
     arene.setAttribute("aria-labelledby", "titre-arene-combat");
@@ -2146,13 +3214,55 @@ function dessinerAreneCombatAventure() {
         el("p", "puissance-combatant", "Force " + combat.zone.force)
     );
     combatants.append(joueur, el("span", "vers-combat-aventure", "VS"), adversaire);
+
+    const fx = combat.fx || {};
+    const coucheFx = el("div", "couche-fx-combat");
+    coucheFx.setAttribute("aria-hidden", "true");
     if (combat.animation === "joueur") {
-        joueur.classList.add("attaque-gagnante");
-        adversaire.classList.add("subit-defaite");
+        joueur.classList.add(fx.miss ? "attaque-ratee" : "attaque-gagnante");
+        if (!fx.miss) adversaire.classList.add("subit-defaite");
+        if (fx.miss) adversaire.classList.add("esquive-combat");
+        arene.classList.add("secousse-legere");
+        if (fx.superEfficace) arene.classList.add("flash-super-efficace");
+        const projectile = el("div", "projectile-combat projectile-joueur" + (fx.speciale ? " projectile-special" : ""));
+        if (fx.couleurType) projectile.style.setProperty("--couleur-fx", fx.couleurType);
+        coucheFx.append(projectile);
+        if (fx.degats > 0) {
+            const chiffre = el("div", "chiffre-degats-combat adversaire" + (fx.superEfficace ? " critique" : (fx.peuEfficace ? " faible" : "")));
+            chiffre.textContent = "-" + fx.degats;
+            adversaire.append(chiffre);
+            const impact = el("div", "impact-combat adversaire");
+            if (fx.couleurType) impact.style.setProperty("--couleur-fx", fx.couleurType);
+            adversaire.append(impact);
+        } else if (fx.miss) {
+            adversaire.append(el("div", "chiffre-degats-combat adversaire faible", "0"));
+        } else if (fx.soin) {
+            const chiffre = el("div", "chiffre-degats-combat joueur soin");
+            chiffre.textContent = "+" + fx.soin;
+            joueur.append(chiffre);
+            joueur.classList.add("soin-combat");
+        } else if (fx.effet) {
+            joueur.classList.add("buff-combat");
+            joueur.append(el("div", "etincelles-buff-combat"));
+        }
     } else if (combat.animation === "adversaire") {
         joueur.classList.add("subit-defaite");
         adversaire.classList.add("attaque-gagnante");
+        arene.classList.add("secousse-forte");
+        const projectile = el("div", "projectile-combat projectile-adversaire");
+        coucheFx.append(projectile);
+        if (fx.degats > 0) {
+            const chiffre = el("div", "chiffre-degats-combat joueur");
+            chiffre.textContent = "-" + fx.degats;
+            joueur.append(chiffre);
+            joueur.append(el("div", "impact-combat joueur"));
+        }
+    } else if (combat.animation === "entree") {
+        joueur.classList.add("entree-combatant-joueur");
+        adversaire.classList.add("entree-combatant-adversaire");
+        arene.classList.add("ouverture-combat");
     }
+    combatants.append(coucheFx);
 
     const commandes = el("div", "commandes-combat");
     const action = el("p", "action-combat-aventure", combat.action);
@@ -2160,18 +3270,24 @@ function dessinerAreneCombatAventure() {
     commandes.append(action);
 
     if (!combat.termine) {
-        const attaques = [
-            { nom: "Éclat rapide", description: "Rapide · dégâts modérés", base: 12, facteur: 0.9 },
-            { nom: "Frappe chargée", description: "Puissante · dégâts élevés", base: 19, facteur: 1 },
-            { nom: "Pulsation " + combat.carte.type, description: "Technique · résonance élémentaire", base: 15, facteur: 1 }
-        ];
+        const attaques = attaquesPokemon(combat.carte);
+        const progressionAttaques = ameliorationsPokemon(combat.carte.id);
         const choixAttaques = el("div", "choix-attaques-combat");
         attaques.forEach((attaque, index) => {
-            const bouton = el("button", "attaque-combat" + (index === 2 ? " attaque-speciale" : ""));
+            const niveau = progressionAttaques.attaques[attaque.id] || 0;
+            const bouton = el("button", "attaque-combat" + (attaque.categorie === "speciale" ? " attaque-speciale" : ""));
             bouton.type = "button";
             bouton.dataset.attaqueCombat = String(index);
             bouton.disabled = combat.bloque;
-            bouton.append(el("strong", "", attaque.nom), el("span", "", attaque.description));
+            bouton.append(
+                el("strong", "", attaque.nom + (attaque.effetCombat ? " · Soutien" : " · " + puissanceActuelleAttaque(combat.carte.id, attaque) + " PUI")),
+                el("span", "", descriptionEffetAttaque(combat.carte.id, attaque)
+                    + (attaque.effetCombat ? "" : " · Type " + attaque.type
+                        + (multiplicateurTypeAttaque(attaque.type, combat.adversaire.type) > 1 ? " · Super efficace"
+                            : (multiplicateurTypeAttaque(attaque.type, combat.adversaire.type) === 0 ? " · Sans effet" :
+                                (multiplicateurTypeAttaque(attaque.type, combat.adversaire.type) < 1 ? " · Peu efficace" : ""))))
+                    + (niveau ? " · Amélioration niv. " + niveau : ""))
+            );
             choixAttaques.append(bouton);
         });
         commandes.append(choixAttaques);
@@ -2198,27 +3314,61 @@ function jouerTourCombatAventure(indexAttaque) {
     const combat = combatAventureActif;
     if (!combat || combat.bloque || combat.termine) return;
 
-    const attaques = [
-        { nom: "Éclat rapide", base: 12, facteur: 0.9 },
-        { nom: "Frappe chargée", base: 19, facteur: 1 },
-        { nom: "Pulsation " + combat.carte.type, base: 15, facteur: 1 }
-    ];
+    const attaques = attaquesPokemon(combat.carte);
     const attaque = attaques[indexAttaque];
     if (!attaque) return;
 
-    const avantage = indexAttaque === 2
-        && AVANTAGES_TYPES[combat.carte.type]
-        && AVANTAGES_TYPES[combat.carte.type].includes(combat.adversaire.type);
-    const degats = attaque.base + Math.floor(combat.puissance * attaque.facteur)
-        + Math.floor(Math.random() * 6) + (avantage ? 8 : 0);
-    combat.pvAdversaire = Math.max(0, combat.pvAdversaire - degats);
+    const multiplicateurType = attaque.effetCombat ? 1 : multiplicateurTypeAttaque(attaque.type, combat.adversaire.type);
+    const niveauEffet = niveauAttaquePokemon(combat.carte.id, attaque.id);
+    const multiplicateurEffet = 1 + niveauEffet * 0.05;
+    let degats = 0;
+    let messageEffet = "";
+    if (attaque.effetCombat === "soin") {
+        const soin = Math.max(1, Math.round(combat.pvJoueurMax * attaque.valeurEffet * multiplicateurEffet));
+        const avant = combat.pvJoueur;
+        combat.pvJoueur = Math.min(combat.pvJoueurMax, combat.pvJoueur + soin);
+        messageEffet = " et récupère " + (combat.pvJoueur - avant) + " PV";
+    } else if (attaque.effetCombat === "bouclier") {
+        combat.reductionProchaineRiposte = Math.min(0.75, attaque.valeurEffet * multiplicateurEffet);
+        messageEffet = " et se protège contre la prochaine riposte (" + Math.round(combat.reductionProchaineRiposte * 100) + "% de dégâts en moins)";
+    } else if (attaque.effetCombat === "boost") {
+        combat.bonusAttaqueTemporaire = Math.min(0.60, (combat.bonusAttaqueTemporaire || 0) + attaque.valeurEffet * multiplicateurEffet);
+        messageEffet = " et augmente sa puissance offensive de " + Math.round(attaque.valeurEffet * multiplicateurEffet * 100) + "%";
+    } else if (attaque.effetCombat === "affaiblir") {
+        combat.reductionAdversaireTemporaire = Math.min(0.60, (combat.reductionAdversaireTemporaire || 0) + attaque.valeurEffet * multiplicateurEffet);
+        messageEffet = " et affaiblit les prochaines ripostes adverses";
+    } else if (attaque.effetCombat === "poison") {
+        combat.degatsPoison = Math.max(combat.degatsPoison || 0, Math.round(combat.pvAdversaireMax * attaque.valeurEffet * multiplicateurEffet));
+        messageEffet = " et empoisonne l’adversaire";
+    } else {
+        const statOffensive = attaque.categorie === "speciale" ? "attaqueSpeciale" : "attaque";
+        const bonusOffensif = 1 + bonusStatPokemon(combat.carte.id, statOffensive) / 100 + (combat.bonusAttaqueTemporaire || 0);
+        const degatsBase = Math.round((puissanceActuelleAttaque(combat.carte.id, attaque) / 5
+            + Math.floor(combat.puissance * 0.65) + Math.floor(Math.random() * 6)) * bonusOffensif);
+        degats = multiplicateurType === 0 ? 0 : Math.max(1, Math.round(degatsBase * multiplicateurType));
+        combat.pvAdversaire = Math.max(0, combat.pvAdversaire - degats);
+    }
     combat.bloque = true;
     combat.animation = "joueur";
-    combat.action = combat.carte.nom + " lance " + attaque.nom + " et inflige " + degats
-        + " dégâts" + (avantage ? " ! C’est super efficace !" : " !");
+    combat.fx = {
+        degats,
+        miss: !attaque.effetCombat && multiplicateurType === 0,
+        superEfficace: multiplicateurType > 1,
+        peuEfficace: multiplicateurType > 0 && multiplicateurType < 1,
+        speciale: attaque.categorie === "speciale",
+        couleurType: TYPES[attaque.type || combat.carte.type]?.couleur || "#7dd3fc",
+        soin: attaque.effetCombat === "soin" ? (messageEffet.match(/\d+/) ? Number(messageEffet.match(/\d+/)[0]) : 0) : 0,
+        effet: Boolean(attaque.effetCombat && attaque.effetCombat !== "soin")
+    };
+    const texteEfficacite = multiplicateurType === 0 ? " L’attaque n’a aucun effet !"
+        : (multiplicateurType > 1 ? " C’est super efficace !" : (multiplicateurType < 1 ? " Ce n’est pas très efficace…" : ""));
+    combat.action = combat.carte.nom + " lance " + attaque.nom
+        + (degats ? " et inflige " + degats + " dégâts !" + texteEfficacite : (attaque.effetCombat ? messageEffet + " !" : texteEfficacite));
     dessinerAreneCombatAventure();
 
-    const delaiEffet = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 650;
+    const motionReduite = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delaiJoueur = motionReduite ? 400 : 2300;
+    const delaiAdversaire = motionReduite ? 320 : 1750;
     window.setTimeout(() => {
         if (combatAventureActif !== combat || combat.termine) return;
         if (combat.pvAdversaire <= 0) {
@@ -2226,11 +3376,27 @@ function jouerTourCombatAventure(indexAttaque) {
             return;
         }
 
-        const degatsAdversaire = 12 + combat.zone.force + Math.floor(Math.random() * 6);
+        if (combat.degatsPoison) {
+            combat.pvAdversaire = Math.max(0, combat.pvAdversaire - combat.degatsPoison);
+        }
+        if (combat.pvAdversaire <= 0) {
+            terminerCombatAventure(true, false);
+            return;
+        }
+        const reductionDefense = bonusStatPokemon(combat.carte.id, "defense") / 100;
+        const reductionVitesse = bonusStatPokemon(combat.carte.id, "vitesse") / 400;
+        const reductionBouclier = combat.reductionProchaineRiposte || 0;
+        const affaiblissement = combat.reductionAdversaireTemporaire || 0;
+        const degatsAdversaire = Math.max(1, Math.round((degatsBaseGardien(combat.zone) + Math.floor(Math.random() * 6))
+            * (1 - reductionDefense - reductionVitesse) * (1 - reductionBouclier) * (1 - affaiblissement)));
+        combat.reductionProchaineRiposte = 0;
+        combat.reductionAdversaireTemporaire = 0;
         combat.pvJoueur = Math.max(0, combat.pvJoueur - degatsAdversaire);
         combat.tour += 1;
         combat.animation = "adversaire";
-        combat.action = combat.adversaire.nom + " riposte et inflige " + degatsAdversaire + " dégâts !";
+        combat.fx = { degats: degatsAdversaire };
+        combat.action = combat.adversaire.nom + " riposte et inflige " + degatsAdversaire + " dégâts"
+            + (combat.degatsPoison ? " · Le poison continue d’agir." : " !");
         dessinerAreneCombatAventure();
 
         window.setTimeout(() => {
@@ -2241,10 +3407,11 @@ function jouerTourCombatAventure(indexAttaque) {
             }
             combat.bloque = false;
             combat.animation = "";
+            combat.fx = null;
             combat.action = "À toi de jouer ! Choisis ta prochaine attaque.";
             dessinerAreneCombatAventure();
-        }, delaiEffet);
-    }, delaiEffet);
+        }, delaiAdversaire);
+    }, delaiJoueur);
 }
 
 function terminerCombatAventure(victoire, abandonne) {
@@ -2267,7 +3434,11 @@ function terminerCombatAventure(victoire, abandonne) {
         etat.aventure.energie = Math.min(ENERGIE_MAX_AVENTURE, etat.aventure.energie + gainEnergie);
         etat.progression.victoiresMemoire += 1;
     }
-    ajouterExperience(gainExperience);
+    const gainExperienceJoueur = ajouterExperienceJoueur(gainExperience);
+    const gainExperienceEquipe = etat.equipe.length ? gainExperience : 0;
+    ajouterExperienceEquipe(gainExperienceEquipe);
+    const gainEssences = victoire ? (combat.zone.force <= 4 ? 2 : (combat.zone.force <= 8 ? 4 : 7)) : (abandonne ? 0 : 1);
+    etat.essences = Math.min(100000000, (etat.essences || 0) + gainEssences);
     sauver();
     renderEnergieAventure();
     renderProgressionZonesAventure();
@@ -2287,10 +3458,12 @@ function terminerCombatAventure(victoire, abandonne) {
         ["Énergie dépensée", "−" + combat.coutEnergie],
         ["Pièces gagnées", "+" + gainPieces],
         ["Énergie gagnée", "+" + gainEnergie],
-        ["Expérience gagnée", "+" + gainExperience + " XP"]
+        ["XP joueur gagnée", "+" + gainExperienceJoueur + " XP pour ta progression"],
+        ["XP équipe gagnée", "+" + gainExperienceEquipe + " XP pour chaque Pokémon sélectionné"],
+        ["Essences gagnées", "+" + gainEssences]
     ].forEach(([label, valeur]) => gains.append(el("dt", "", label), el("dd", "", valeur)));
     const solde = el("p", "solde-resultat-combat",
-        "Solde : " + etat.pieces + " pièces"
+        "Solde : " + etat.pieces + " pièces · " + etat.essences + " Essences"
     );
     const indexZone = ZONES_AVENTURE.indexOf(combat.zone);
     const prochaineZone = ZONES_AVENTURE[indexZone + 1];
@@ -2319,8 +3492,10 @@ function terminerCombatAventure(victoire, abandonne) {
     }
     if (victoire && arene) lancerConfettisAventure(arene);
     renderPieces();
+    renderEssences();
     renderStats();
     renderProgression();
+    renderEquipe();
 }
 
 function lancerConfettisAventure(arene) {
@@ -2432,7 +3607,8 @@ function terminerPartieMemoire() {
     etat.progression.partiesTerminees += 1;
     const victoire = partie.pairesTrouvees.length === PAIRES_MEMOIRE;
     if (victoire) etat.progression.victoiresMemoire += 1;
-    ajouterExperience(partie.pairesTrouvees.length * 5 + (victoire ? 20 : 0));
+    const xpMemoire = partie.pairesTrouvees.length * 5 + (victoire ? 20 : 0);
+    ajouterExperience(xpMemoire);
     etat.miniJeu.enCours = null;
     etat.pieces += score;
     messageJeu.textContent = resultat;
@@ -2441,6 +3617,7 @@ function terminerPartieMemoire() {
     renderPieces();
     renderStats();
     renderProgression();
+    renderEquipe();
     renderGalerieCadres();
     renderBoosters();
     renderMiniJeu();
@@ -2530,8 +3707,10 @@ function render() {
     actualiserMissions();
     if (actualiserObjectifsProgression()) sauver();
     renderPieces();
+    renderEssences();
     renderStats();
     renderProgression();
+    renderEquipe();
     renderGalerieCadres();
     renderBoosters();
     renderRecompenseQuotidienne();
@@ -2574,7 +3753,8 @@ function ouvrirBooster(id, gratuit = false) {
     const recompenseMission = etat.pieces - piecesAvantMission;
     fraiches = new Set(tirage.filter((carte) => carte.nouveau).map((carte) => carte.carte.id));
     etat.progression.boostersOuverts += 1;
-    ajouterExperience(10 + tirage.filter((carte) => carte.nouveau).length * 5);
+    const xpBooster = 10 + tirage.filter((carte) => carte.nouveau).length * 5;
+    ajouterExperience(xpBooster);
     sauver();
     messageBooster.textContent = "";
     montrerTirage(booster, tirage, recompenseMission);
@@ -2786,6 +3966,155 @@ function revelerToutes() {
     if (!revelationEnCours) revelerCarteActive();
 }
 
+function ameliorationsPokemon(id) {
+    if (!etat.ameliorationsPokemon[id]) {
+        etat.ameliorationsPokemon[id] = {
+            stats: { pv: 0, attaque: 0, defense: 0, attaqueSpeciale: 0, vitesse: 0 },
+            attaques: {}
+        };
+    }
+    return etat.ameliorationsPokemon[id];
+}
+
+function bonusStatPokemon(id, stat) {
+    const niveau = ameliorationsPokemon(id).stats[stat] || 0;
+    return BONUS_STATS[niveau] || 0;
+}
+
+const TYPES_ATTAQUES_PAR_NOM = {
+    "Fouet Lianes": "Plante", "Tranch’Herbe": "Plante", "Éco-Sphère": "Plante", "Lance-Soleil": "Plante", "Lame-Feuille": "Plante",
+    "Flammèche": "Feu", "Roue de Feu": "Feu", "Lance-Flammes": "Feu", "Déflagration": "Feu", "Pied Brûleur": "Feu", "Feu Sacré": "Feu",
+    "Pistolet à O": "Eau", "Vibraqua": "Eau", "Hydrocanon": "Eau", "Cascade": "Eau",
+    "Piqûre": "Insecte", "Bourdon": "Insecte", "Plaie-Croix": "Insecte",
+    "Voix Enjôleuse": "Fée", "Éclat Magique": "Fée", "Pouvoir Lunaire": "Fée",
+    "Charge": "Normal", "Vive-Attaque": "Normal", "Ultralaser": "Normal", "Griffe": "Normal", "Tranche": "Normal", "Dernier Recours": "Normal", "Coup d’Boule": "Normal", "Giga Impact": "Normal",
+    "Ombre Portée": "Spectre", "Ball’Ombre": "Spectre", "Revenant": "Spectre", "Léchouille": "Spectre",
+    "Dard-Venin": "Poison", "Direct Toxik": "Poison", "Bomb-Beurk": "Poison",
+    "Tir de Boue": "Sol", "Tomberoche": "Roche", "Séisme": "Sol",
+    "Poing-Karaté": "Combat", "Double Pied": "Combat", "Close Combat": "Combat", "Onde Vide": "Combat", "Aurasphère": "Combat",
+    "Éclair": "Électrik", "Poing-Éclair": "Électrik", "Tonnerre": "Électrik", "Fatal-Foudre": "Électrik",
+    "Jet-Pierres": "Roche", "Éboulement": "Roche", "Lame de Roc": "Roche", "Pouvoir Antique": "Roche",
+    "Draco-Souffle": "Dragon", "Draco-Griffe": "Dragon", "Draco-Météore": "Dragon", "Colère": "Dragon",
+    "Morsure": "Ténèbres", "Tricherie": "Ténèbres", "Vibrobscur": "Ténèbres", "Tranche-Nuit": "Ténèbres", "Mâchouille": "Ténèbres",
+    "Choc Mental": "Psy", "Psyko": "Psy", "Prescience": "Psy", "Coupe Psycho": "Psy",
+    "Picpic": "Vol", "Tranch’Air": "Vol", "Rapace": "Vol",
+    "Poudreuse": "Glace", "Laser Glace": "Glace", "Blizzard": "Glace", "Vent Glace": "Glace",
+    "Griffe Acier": "Acier", "Tête de Fer": "Acier", "Luminocanon": "Acier", "Queue de Fer": "Acier",
+    "Vitesse Extrême": "Normal", "Aurasphère": "Combat", "Pied Brûleur": "Feu"
+};
+
+function typeAttaquePokemon(attaque, carte) {
+    return TYPES_ATTAQUES_PAR_NOM[attaque.nom] || carte.type;
+}
+
+function attaquesPokemon(carte) {
+    const attaquesBase = ATTAQUES_PAR_ESPECE[carte.id] || attaquesGenereesPourEspece(carte);
+    const soutien = ATTAQUES_SOUTIEN_PAR_TYPE[carte.type] || ATTAQUES_SOUTIEN_PAR_TYPE.Normal;
+    const liste = attaquesBase.some((attaque) => attaque.id === soutien.id) ? attaquesBase : [...attaquesBase, soutien];
+    return liste.map((attaque) => ({ ...attaque, type: attaque.effetCombat ? carte.type : (attaque.type || typeAttaquePokemon(attaque, carte)) }));
+}
+
+function niveauAttaquePokemon(id, attaqueId) {
+    return ameliorationsPokemon(id).attaques[attaqueId] || 0;
+}
+
+function puissanceActuelleAttaque(id, attaque) {
+    return Math.round(attaque.puissance * (1 + niveauAttaquePokemon(id, attaque.id) * 0.05));
+}
+
+function descriptionEffetAttaque(id, attaque) {
+    if (!attaque.effetCombat) return attaque.effet;
+    const valeur = Math.round(attaque.valeurEffet * (1 + niveauAttaquePokemon(id, attaque.id) * 0.05) * 100);
+    const descriptions = {
+        soin: attaque.effet + " Effet actuel : environ " + valeur + "% des PV max.",
+        bouclier: attaque.effet + " Protection actuelle : " + valeur + "% sur la prochaine riposte.",
+        boost: attaque.effet + " Bonus actuel : +" + valeur + "% d’attaque pour ce combat.",
+        affaiblir: attaque.effet + " Réduction actuelle : " + valeur + "% sur la prochaine riposte.",
+        poison: attaque.effet + " Dégâts actuels : environ " + valeur + "% des PV max adverses par tour."
+    };
+    return descriptions[attaque.effetCombat] || attaque.effet;
+}
+
+function coutAmeliorationAttaque(attaque, niveauActuel) {
+    const palier = COUTS_ESSENCES_ATTAQUES.find((item) => attaque.puissance <= item.max);
+    return palier ? palier.couts[niveauActuel] : 0;
+}
+
+function ajouterExperienceEquipe(points) {
+    if (!Number.isSafeInteger(points) || points <= 0) return;
+    (etat.equipe || []).forEach((id) => {
+        etat.experiencePokemon[id] = Math.min(XP_MAX, experiencePokemon(id) + points);
+    });
+}
+
+function acheterAmeliorationStat(id, stat, depuisEquipe = false) {
+    const carte = CARTES.find((candidate) => candidate.id === id);
+    const clefs = ["pv", "attaque", "defense", "attaqueSpeciale", "vitesse"];
+    if (!carte || !estDansEquipe(id) || !clefs.includes(stat)) return;
+    const progression = ameliorationsPokemon(id);
+    const niveau = progression.stats[stat];
+    if (niveau >= NIVEAUX_AMELIORATION_MAX) return;
+    const cout = COUTS_STATS[niveau];
+    if (etat.essences < cout) {
+        messageJeu.textContent = "Il te manque " + (cout - etat.essences) + " Essence(s) pour cette amélioration.";
+        return;
+    }
+    etat.essences -= cout;
+    progression.stats[stat] = niveau + 1;
+    sauver();
+    renderEssences();
+    if (depuisEquipe) renderEquipe();
+    else ouvrirDetail(id);
+}
+
+function acheterAmeliorationAttaque(id, attaqueId) {
+    const carte = CARTES.find((candidate) => candidate.id === id);
+    if (!carte || !estDansEquipe(id)) return;
+    const attaque = attaquesPokemon(carte).find((candidate) => candidate.id === attaqueId);
+    if (!attaque) return;
+    const progression = ameliorationsPokemon(id);
+    const niveau = progression.attaques[attaqueId] || 0;
+    if (niveau >= 2) return;
+    const cout = coutAmeliorationAttaque(attaque, niveau);
+    if (etat.essences < cout) {
+        messageJeu.textContent = "Il te manque " + (cout - etat.essences) + " Essence(s) pour cette attaque.";
+        return;
+    }
+    etat.essences -= cout;
+    progression.attaques[attaqueId] = niveau + 1;
+    sauver();
+    renderEssences();
+    ouvrirDetail(id);
+}
+
+function estDansEquipe(id) {
+    return Array.isArray(etat.equipe) && etat.equipe.includes(id);
+}
+
+function basculerEquipe(id) {
+    const carte = CARTES.find((candidate) => candidate.id === id);
+    if (!carte || (etat.cartes[id] || 0) <= 0) return;
+    if (estDansEquipe(id)) {
+        etat.equipe = etat.equipe.filter((membre) => membre !== id);
+    } else {
+        if (etat.equipe.length >= 3) {
+            messageJeu.textContent = "Ton équipe est complète (3 Pokémon). Retire d’abord un membre.";
+            return;
+        }
+        etat.equipe.push(id);
+    }
+    sauver();
+    renderEquipe();
+    ouvrirDetail(id);
+    renderMiniJeu();
+}
+
+function experiencePokemon(id) {
+    return etat.experiencePokemon && Number.isSafeInteger(etat.experiencePokemon[id])
+        ? etat.experiencePokemon[id]
+        : 0;
+}
+
 function ouvrirDetail(id) {
     const carte = CARTES.find((candidat) => candidat.id === id);
     const quantite = etat.cartes[id] || 0;
@@ -2804,6 +4133,42 @@ function ouvrirDetail(id) {
         el("p", "", carte.texte),
         el("p", "exemplaires", quantite > 1 ? quantite + " exemplaires dans la collection" : "1 exemplaire dans la collection")
     );
+    const progression = experiencePokemon(id);
+    const niveauPokemon = calculerNiveau(progression).niveau;
+    bloc.append(el("p", "progression-pokemon-detail", "Niveau " + niveauPokemon + " · " + progression + " XP"));
+    const boutonEquipe = el("button", "bouton " + (estDansEquipe(id) ? "secondaire" : ""), estDansEquipe(id) ? "Retirer de l’équipe" : (etat.equipe.length >= 3 ? "Équipe complète" : "Ajouter à l’équipe"));
+    boutonEquipe.type = "button";
+    boutonEquipe.disabled = !estDansEquipe(id) && etat.equipe.length >= 3;
+    boutonEquipe.addEventListener("click", () => basculerEquipe(id));
+    bloc.append(boutonEquipe);
+    const ameliorations = ameliorationsPokemon(id);
+    const dansEquipe = estDansEquipe(id);
+    bloc.append(el("h4", "titre-ameliorations-pokemon", dansEquipe
+        ? "Attaques · " + (etat.essences || 0) + " Essences"
+        : "Attaques"));
+    const listeAttaques = el("div", "ameliorations-attaques-pokemon");
+    attaquesPokemon(carte).forEach((attaque) => {
+        const niveau = ameliorations.attaques[attaque.id] || 0;
+        const ligne = el("article", "ligne-attaque-amelioration");
+        const infos = el("div", "infos-attaque-amelioration");
+        infos.append(
+            el("strong", "", attaque.nom + (attaque.effetCombat ? " · Effet amélioré" : " · " + puissanceActuelleAttaque(id, attaque) + " PUI")),
+            el("span", "", descriptionEffetAttaque(id, attaque)),
+            el("small", "", (attaque.effetCombat ? "Soutien" : (attaque.categorie === "speciale" ? "Spéciale" : "Physique")) + " · Niveau " + (niveau + 1) + "/3 · +" + (niveau * 5) + "%")
+        );
+        if (dansEquipe) {
+            const cout = niveau < 2 ? coutAmeliorationAttaque(attaque, niveau) : 0;
+            const bouton = el("button", "bouton secondaire", niveau >= 2 ? "Maximum" : "Améliorer · " + cout + " Essences");
+            bouton.type = "button";
+            bouton.disabled = niveau >= 2 || (etat.essences || 0) < cout;
+            bouton.addEventListener("click", () => acheterAmeliorationAttaque(id, attaque.id));
+            ligne.append(infos, bouton);
+        } else {
+            ligne.append(infos);
+        }
+        listeAttaques.append(ligne);
+    });
+    bloc.append(listeAttaques);
     detailContenu.append(bloc);
     if (detail.open) detail.close();
     detail.showModal();
@@ -3054,6 +4419,7 @@ document.getElementById("nav-links").addEventListener("click", (evenement) => {
 
 function actualiserVisibilitePages(hash = window.location.hash) {
     document.getElementById("progression").hidden = hash !== "#progression";
+    document.getElementById("equipe").hidden = hash !== "#equipe";
     document.getElementById("cadres").hidden = hash !== "#cadres";
     document.getElementById("boosters").hidden = hash !== "#boosters";
     document.getElementById("pokedex").hidden = hash !== "#pokedex";
@@ -3068,6 +4434,7 @@ function actualiserVisibilitePages(hash = window.location.hash) {
         zone.style.animation = "";
     });
     if (hash === "#boosters") renderRecompenseQuotidienne();
+    if (hash === "#equipe") renderEquipe();
 }
 
 window.addEventListener("hashchange", () => actualiserVisibilitePages());
@@ -3083,6 +4450,14 @@ document.getElementById("lien-jeu").addEventListener("click", () => {
 boutonRecompenseGrotte.addEventListener("click", () => ouvrirBooster("grotte", true));
 
 contenuJeu.addEventListener("click", (evenement) => {
+    const retirerEquipe = evenement.target.closest("[data-retirer-equipe]");
+    if (retirerEquipe) {
+        etat.equipe = etat.equipe.filter((id) => id !== retirerEquipe.dataset.retirerEquipe);
+        sauver();
+        renderMiniJeu();
+        return;
+    }
+
     const retour = evenement.target.closest("[data-retour-aventure]");
     if (retour) {
         zoneAventureSelectionnee = null;

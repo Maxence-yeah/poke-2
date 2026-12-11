@@ -28,14 +28,15 @@
         <ul class="nav-links" id="nav-links">
             <li><a href="#accueil">Accueil</a></li>
             <li><a href="#progression">Progression</a></li>
-            <li><a href="#cadres">Galerie</a></li>
-            <li><a href="#boosters">Boosters</a></li>
             <li><a href="#pokedex">Pokédex</a></li>
+            <li><a href="#equipe">Équipe</a></li>
+            <li><a href="#boosters">Boosters</a></li>
             <li><a href="#echange">Vendre / Échanger</a></li>
         </ul>
 
         <p class="pieces" id="pieces" aria-live="polite">0 pièces</p>
         <p class="energie-nav" id="energie-nav" aria-label="Énergie">⚡ --/100</p>
+        <p class="essences-nav" id="essences-nav" aria-label="Essences">✧ --</p>
         <p class="indicateur-ambiance" id="indicateur-ambiance" title="Ambiance du moment" aria-label="Ambiance du moment">✦</p>
         <button class="son-toggle" id="son-toggle" type="button" aria-pressed="false" aria-label="Activer les sons">🔇</button>
         <a class="jeu-acces" id="lien-jeu" href="#jeu" aria-label="Explorer la carte" title="Carte d’exploration">
@@ -110,6 +111,16 @@
                 <p>Ces objectifs restent disponibles jusqu’à ce que tu les accomplisses. Chaque récompense n’est accordée qu’une fois.</p>
                 <div class="grille-objectifs-progression" id="liste-objectifs-progression"></div>
             </section>
+        </section>
+
+        <section class="zone" id="equipe" hidden>
+            <header class="entete-zone">
+                <h2>Mon équipe Pokémon</h2>
+                <p>Retrouve ici les trois Pokémon que tu as sélectionnés dans le Pokédex. Leur expérience et leurs améliorations sont partagées entre les exemplaires d’une même espèce.</p>
+            </header>
+            <div class="resume-equipe-page" id="resume-equipe-page" aria-live="polite"></div>
+            <div class="grille-equipe-page" id="grille-equipe-page"></div>
+            <a class="bouton secondaire" href="#pokedex">Choisir des Pokémon dans le Pokédex</a>
         </section>
 
         <section class="zone" id="cadres" hidden>
