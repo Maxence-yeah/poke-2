@@ -463,23 +463,6 @@ a {
     background: #162033;
 }
 
-.lien-galerie-cadres {
-    display: inline-block;
-    margin-top: 16px;
-}
-
-.compteur-cadres {
-    margin-bottom: 18px;
-    color: #f5c16c;
-    font-weight: 800;
-}
-
-.galerie-cadres {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 18px;
-}
-
 .carte-cadre {
     display: flex;
     flex-direction: column;
