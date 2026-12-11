@@ -1,6 +1,6 @@
 /* Service worker Pokédex — optimisé GitHub Pages + installation mobile */
-const CACHE_APP = "pokedex-app-v27";
-const CACHE_IMAGES = "pokedex-images-v27";
+const CACHE_APP = "pokedex-app-v28";
+const CACHE_IMAGES = "pokedex-images-v28";
 
 const FICHIERS_APPLICATION = [
     "./index.html",

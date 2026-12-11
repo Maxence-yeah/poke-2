@@ -1460,7 +1460,9 @@ function creerArtPokemon(carte) {
         urlAsset("images/Pokémons", carte.id + ".png"),
         urlAsset("images/Pokémons", carte.id + ".jpg"),
         urlAsset("images/Pokémons", carte.id + ".jpeg"),
-        urlAsset("images/Pokémons", carte.id + ".webp")
+        urlAsset("images/Pokémons", carte.id + ".webp"),
+        urlAsset(carte.id + ".png"),
+        urlAsset(carte.id + ".jpg")
     ];
     let indexCandidat = 0;
     image.src = candidats[0];
