@@ -1439,45 +1439,67 @@ function numero(carte) {
     return "#" + String(carte.numero).padStart(3, "0");
 }
 
-/** Base de l'app (dossier contenant index.html) — stable après install PWA / GitHub Pages */
+/**
+ * URL de base de l'app (dossier de script.js).
+ * Méthode la plus fiable sur GitHub Pages + PWA installée (évite les chemins cassés).
+ */
 function baseApplication() {
-    const chemin = window.location.pathname || "/";
-    if (chemin.endsWith("/")) return chemin;
-    if (/\.html?$/i.test(chemin)) return chemin.replace(/[^/]+$/, "");
-    // URL du type /repo sans slash final (fréquent après installation mobile)
-    return chemin + "/";
+    const scripts = document.querySelectorAll("script[src]");
+    for (const script of scripts) {
+        const attr = script.getAttribute("src") || "";
+        if (!/script\.js(\?|$)/i.test(attr)) continue;
+        try {
+            const absolue = new URL(script.src, window.location.href);
+            return absolue.href.replace(/script\.js(\?.*)?$/i, "");
+        } catch (_) { /* continue */ }
+    }
+    try {
+        const page = new URL(window.location.href);
+        let path = page.pathname || "/";
+        if (!path.endsWith("/")) {
+            path = /\.html?$/i.test(path) ? path.replace(/[^/]+$/, "") : path + "/";
+        }
+        return page.origin + path;
+    } catch (_) {
+        return "./";
+    }
 }
 
 function urlAsset(...segments) {
-    const base = baseApplication();
-    const rel = segments.join("/").replace(/^\/+/, "");
-    return base + rel;
+    const rel = segments.filter(Boolean).join("/").replace(/^\/+/, "");
+    try {
+        return new URL(rel, baseApplication()).href;
+    } catch (_) {
+        return baseApplication() + rel;
+    }
 }
 
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    // Chemins absolus depuis la racine de l'app (évite le bug PWA sans "/" final)
+    const id = carte && carte.id ? String(carte.id) : "";
     const candidats = [
-        urlAsset("images/pokemon", carte.id + ".png"),
-        urlAsset("images/pokemon", carte.id + ".jpg"),
-        urlAsset("images/pokemon", carte.id + ".jpeg"),
-        urlAsset("images/pokemon", carte.id + ".webp")
+        urlAsset("images/pokemon/" + id + ".png"),
+        urlAsset("images/pokemon/" + id + ".jpg"),
+        urlAsset("images/pokemon/" + id + ".jpeg"),
+        urlAsset("images/pokemon/" + id + ".webp")
     ];
     let indexCandidat = 0;
-    image.src = candidats[0];
-    image.alt = "Illustration de " + carte.nom;
+    image.alt = "Illustration de " + (carte && carte.nom ? carte.nom : id);
     image.loading = "lazy";
     image.decoding = "async";
-    image.addEventListener("error", () => {
+    image.referrerPolicy = "no-referrer-when-downgrade";
+    const essayerSuivant = () => {
         indexCandidat += 1;
         if (indexCandidat < candidats.length) {
             image.src = candidats[indexCandidat];
             return;
         }
         image.remove();
-        art.textContent = TYPES[carte.type]?.symbole || "✦";
-    });
+        art.textContent = (TYPES[carte.type] && TYPES[carte.type].symbole) || "✦";
+    };
+    image.addEventListener("error", essayerSuivant);
+    image.src = candidats[0];
     art.append(image);
     return art;
 }
@@ -4630,8 +4652,26 @@ render();
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").then((reg) => {
-            // Force la prise en compte de la nouvelle version (images PWA)
+        // Nettoie les anciens SW/caches qui cassaient les images après installation mobile
+        const nettoyage = (async () => {
+            try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                for (const reg of regs) {
+                    const scriptURL = reg.active && reg.active.scriptURL || "";
+                    // On laisse en place uniquement le worker actuel après ré-enregistrement
+                }
+                if (window.caches && caches.keys) {
+                    const keys = await caches.keys();
+                    await Promise.all(
+                        keys
+                            .filter((k) => k.startsWith("pokedex-collection-") || k === "pokedex-app-v24" || k === "pokedex-images-v24")
+                            .map((k) => caches.delete(k))
+                    );
+                }
+            } catch (_) { /* ignore */ }
+            return navigator.serviceWorker.register("./service-worker.js");
+        })();
+        nettoyage.then((reg) => {
             reg.update().catch(() => {});
         }).catch((erreur) => {
             console.error("Impossible d’enregistrer le mode hors ligne du Pokédex.", erreur);
