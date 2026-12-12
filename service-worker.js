@@ -1,6 +1,5 @@
-/* Service worker Pokédex — optimisé GitHub Pages + installation mobile */
-const CACHE_APP = "pokedex-app-v28";
-const CACHE_IMAGES = "pokedex-images-v28";
+/* Service worker Pokédex v26 — n'intercepte PAS les images (évite les bugs PWA mobile) */
+const CACHE_APP = "pokedex-app-v26";
 
 const FICHIERS_APPLICATION = [
     "./index.html",
@@ -15,15 +14,12 @@ self.addEventListener("install", (event) => {
     event.waitUntil(
         (async () => {
             const cache = await caches.open(CACHE_APP);
-            // Un fichier en échec ne doit pas faire échouer toute l'installation
             await Promise.all(
                 FICHIERS_APPLICATION.map(async (fichier) => {
                     try {
                         const reponse = await fetch(fichier, { cache: "reload" });
                         if (reponse.ok) await cache.put(fichier, reponse);
-                    } catch (_) {
-                        /* ignore */
-                    }
+                    } catch (_) { /* ignore */ }
                 })
             );
             await self.skipWaiting();
@@ -37,11 +33,7 @@ self.addEventListener("activate", (event) => {
             const noms = await caches.keys();
             await Promise.all(
                 noms
-                    .filter((nom) =>
-                        (nom.startsWith("pokedex-") || nom.startsWith("pokedex-collection-")) &&
-                        nom !== CACHE_APP &&
-                        nom !== CACHE_IMAGES
-                    )
+                    .filter((nom) => nom.startsWith("pokedex-") && nom !== CACHE_APP)
                     .map((nom) => caches.delete(nom))
             );
             await self.clients.claim();
@@ -49,20 +41,11 @@ self.addEventListener("activate", (event) => {
     );
 });
 
-function estImage(url) {
-    return /\.(png|jpe?g|webp|gif|svg|ico)(\?.*)?$/i.test(url.pathname) ||
-        url.pathname.includes("/images/");
-}
-
-async function mettreEnCache(nomCache, requete, reponse) {
-    // Ne jamais casser le chargement si le cache échoue (redirect, quota, etc.)
-    if (!reponse || !reponse.ok || reponse.type === "opaque") return;
-    try {
-        const cache = await caches.open(nomCache);
-        await cache.put(requete, reponse.clone());
-    } catch (_) {
-        /* ignore quota / invalid response */
-    }
+function estRequeteImage(url) {
+    return (
+        url.pathname.includes("/images/") ||
+        /\.(png|jpe?g|webp|gif|svg|ico)(\?.*)?$/i.test(url.pathname)
+    );
 }
 
 self.addEventListener("fetch", (event) => {
@@ -77,19 +60,25 @@ self.addEventListener("fetch", (event) => {
     }
     if (url.origin !== self.location.origin) return;
 
-    // Navigation : réseau d'abord, sinon page en cache
+    // CRITIQUE : ne jamais intercepter les images — le navigateur les charge normalement
+    if (estRequeteImage(url)) return;
+
     if (requete.mode === "navigate") {
         event.respondWith(
             (async () => {
                 try {
                     const reponse = await fetch(requete);
-                    await mettreEnCache(CACHE_APP, "./index.html", reponse);
+                    if (reponse.ok) {
+                        try {
+                            const cache = await caches.open(CACHE_APP);
+                            await cache.put("./index.html", reponse.clone());
+                        } catch (_) { /* ignore */ }
+                    }
                     return reponse;
                 } catch (_) {
                     return (
                         (await caches.match("./index.html")) ||
-                        (await caches.match(requete)) ||
-                        new Response("Hors ligne", { status: 503, statusText: "Offline" })
+                        new Response("Hors ligne", { status: 503 })
                     );
                 }
             })()
@@ -97,33 +86,17 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Images : cache d'abord (rapide hors-ligne / PWA), puis réseau
-    if (estImage(url)) {
-        event.respondWith(
-            (async () => {
-                const enCache = await caches.match(requete);
-                if (enCache) return enCache;
-                try {
-                    const reponse = await fetch(requete);
-                    await mettreEnCache(CACHE_IMAGES, requete, reponse);
-                    return reponse;
-                } catch (_) {
-                    return (
-                        enCache ||
-                        new Response("", { status: 404, statusText: "Image introuvable" })
-                    );
-                }
-            })()
-        );
-        return;
-    }
-
-    // CSS / JS / autres : réseau d'abord, cache en secours
+    // CSS / JS / icônes app : réseau puis cache
     event.respondWith(
         (async () => {
             try {
                 const reponse = await fetch(requete);
-                await mettreEnCache(CACHE_APP, requete, reponse);
+                if (reponse.ok) {
+                    try {
+                        const cache = await caches.open(CACHE_APP);
+                        await cache.put(requete, reponse.clone());
+                    } catch (_) { /* ignore */ }
+                }
                 return reponse;
             } catch (_) {
                 return (await caches.match(requete)) || Response.error();

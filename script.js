@@ -1045,8 +1045,10 @@ const energieNavEl = document.getElementById("energie-nav");
 const essencesNavEl = document.getElementById("essences-nav");
 let equipeEtendueId = null;
 const statsEl = document.getElementById("stats");
+const galerieCadresEl = document.getElementById("galerie-cadres");
 const resumeEquipePageEl = document.getElementById("resume-equipe-page");
 const grilleEquipePageEl = document.getElementById("grille-equipe-page");
+const progressionGalerieCadresEl = document.getElementById("progression-galerie-cadres");
 const niveauProgressionEl = document.getElementById("niveau-progression");
 const titreProgressionEl = document.getElementById("titre-profil-progression");
 const prochainTitreProgressionEl = document.getElementById("prochain-titre-progression");
@@ -1437,47 +1439,67 @@ function numero(carte) {
     return "#" + String(carte.numero).padStart(3, "0");
 }
 
-/** Base de l'app (dossier contenant index.html) — stable après install PWA / GitHub Pages */
+/**
+ * URL de base de l'app (dossier de script.js).
+ * Méthode la plus fiable sur GitHub Pages + PWA installée (évite les chemins cassés).
+ */
 function baseApplication() {
-    const chemin = window.location.pathname || "/";
-    if (chemin.endsWith("/")) return chemin;
-    if (/\.html?$/i.test(chemin)) return chemin.replace(/[^/]+$/, "");
-    // URL du type /repo sans slash final (fréquent après installation mobile)
-    return chemin + "/";
+    const scripts = document.querySelectorAll("script[src]");
+    for (const script of scripts) {
+        const attr = script.getAttribute("src") || "";
+        if (!/script\.js(\?|$)/i.test(attr)) continue;
+        try {
+            const absolue = new URL(script.src, window.location.href);
+            return absolue.href.replace(/script\.js(\?.*)?$/i, "");
+        } catch (_) { /* continue */ }
+    }
+    try {
+        const page = new URL(window.location.href);
+        let path = page.pathname || "/";
+        if (!path.endsWith("/")) {
+            path = /\.html?$/i.test(path) ? path.replace(/[^/]+$/, "") : path + "/";
+        }
+        return page.origin + path;
+    } catch (_) {
+        return "./";
+    }
 }
 
 function urlAsset(...segments) {
-    const base = baseApplication();
-    const rel = segments.join("/").replace(/^\/+/, "");
-    return base + rel;
+    const rel = segments.filter(Boolean).join("/").replace(/^\/+/, "");
+    try {
+        return new URL(rel, baseApplication()).href;
+    } catch (_) {
+        return baseApplication() + rel;
+    }
 }
 
 function creerArtPokemon(carte) {
     const art = el("div", "art");
     const image = document.createElement("img");
-    // Chemins absolus depuis la racine de l'app (évite le bug PWA sans "/" final)
+    const id = carte && carte.id ? String(carte.id) : "";
     const candidats = [
-        urlAsset("images/Pokémons", carte.id + ".png"),
-        urlAsset("images/Pokémons", carte.id + ".jpg"),
-        urlAsset("images/Pokémons", carte.id + ".jpeg"),
-        urlAsset("images/Pokémons", carte.id + ".webp"),
-        urlAsset(carte.id + ".png"),
-        urlAsset(carte.id + ".jpg")
+        urlAsset("images/pokemon/" + id + ".png"),
+        urlAsset("images/pokemon/" + id + ".jpg"),
+        urlAsset("images/pokemon/" + id + ".jpeg"),
+        urlAsset("images/pokemon/" + id + ".webp")
     ];
     let indexCandidat = 0;
-    image.src = candidats[0];
-    image.alt = "Illustration de " + carte.nom;
+    image.alt = "Illustration de " + (carte && carte.nom ? carte.nom : id);
     image.loading = "lazy";
     image.decoding = "async";
-    image.addEventListener("error", () => {
+    image.referrerPolicy = "no-referrer-when-downgrade";
+    const essayerSuivant = () => {
         indexCandidat += 1;
         if (indexCandidat < candidats.length) {
             image.src = candidats[indexCandidat];
             return;
         }
         image.remove();
-        art.textContent = TYPES[carte.type]?.symbole || "✦";
-    });
+        art.textContent = (TYPES[carte.type] && TYPES[carte.type].symbole) || "✦";
+    };
+    image.addEventListener("error", essayerSuivant);
+    image.src = candidats[0];
     art.append(image);
     return art;
 }
@@ -1796,6 +1818,33 @@ function creerIllustrationCadre(niveau, paysage) {
     }
 
     return svg;
+}
+
+function renderGalerieCadres() {
+    const niveau = calculerNiveau(etat.progression.xp).niveau;
+    progressionGalerieCadresEl.textContent = niveau + " / " + NIVEAU_MAX + " cadres débloqués";
+    galerieCadresEl.replaceChildren();
+
+    for (let niveauCadre = 1; niveauCadre <= NIVEAU_MAX; niveauCadre += 1) {
+        const paysage = PAYSAGES_CADRES[niveauCadre - 1];
+        const debloque = niveauCadre <= niveau;
+        const article = el("article", "carte-cadre" + (debloque ? " debloque" : " verrouille"));
+        article.style.setProperty("--cadre-teinte", String((niveauCadre * 47) % 360));
+
+        const visuel = el("div", "visuel-cadre" + (debloque ? "" : " verrouille"));
+        if (debloque) {
+            visuel.append(creerIllustrationCadre(niveauCadre, paysage));
+        } else {
+            visuel.append(el("span", "illustration-verrouillee", "Illustration masquée"));
+        }
+        article.append(
+            el("p", "niveau-cadre", "Niveau " + niveauCadre),
+            visuel,
+            el("h3", "", paysage),
+            el("p", "statut-cadre", debloque ? "Débloqué" : "Débloqué au niveau " + niveauCadre)
+        );
+        galerieCadresEl.append(article);
+    }
 }
 
 function renderPieces() {
@@ -3613,6 +3662,7 @@ function terminerPartieMemoire() {
     renderStats();
     renderProgression();
     renderEquipe();
+    renderGalerieCadres();
     renderBoosters();
     renderMiniJeu();
 }
@@ -3705,6 +3755,7 @@ function render() {
     renderStats();
     renderProgression();
     renderEquipe();
+    renderGalerieCadres();
     renderBoosters();
     renderRecompenseQuotidienne();
     renderMissions();
@@ -4427,6 +4478,7 @@ function actualiserVisibilitePages(hash = window.location.hash) {
     const hashActuel = hash || "#accueil";
     document.getElementById("progression").hidden = hashActuel !== "#progression";
     document.getElementById("equipe").hidden = hashActuel !== "#equipe";
+    document.getElementById("cadres").hidden = hashActuel !== "#cadres";
     document.getElementById("boosters").hidden = hashActuel !== "#boosters";
     document.getElementById("pokedex").hidden = hashActuel !== "#pokedex";
     document.getElementById("echange").hidden = hashActuel !== "#echange";
@@ -4600,8 +4652,26 @@ render();
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").then((reg) => {
-            // Force la prise en compte de la nouvelle version (images PWA)
+        // Nettoie les anciens SW/caches qui cassaient les images après installation mobile
+        const nettoyage = (async () => {
+            try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                for (const reg of regs) {
+                    const scriptURL = reg.active && reg.active.scriptURL || "";
+                    // On laisse en place uniquement le worker actuel après ré-enregistrement
+                }
+                if (window.caches && caches.keys) {
+                    const keys = await caches.keys();
+                    await Promise.all(
+                        keys
+                            .filter((k) => k.startsWith("pokedex-collection-") || k === "pokedex-app-v24" || k === "pokedex-images-v24")
+                            .map((k) => caches.delete(k))
+                    );
+                }
+            } catch (_) { /* ignore */ }
+            return navigator.serviceWorker.register("./service-worker.js");
+        })();
+        nettoyage.then((reg) => {
             reg.update().catch(() => {});
         }).catch((erreur) => {
             console.error("Impossible d’enregistrer le mode hors ligne du Pokédex.", erreur);
@@ -4693,22 +4763,300 @@ function initialiserAmbiance() {
     }
 }
 
+const ETAPES_TUTORIEL = [
+    {
+        hash: "#accueil",
+        cible: null,
+        centree: true,
+        icone: "✨",
+        titre: "Bienvenue, dresseur",
+        texte: "Ce guide te montre les points clés. La zone en lumière indique où regarder. Tu peux passer à tout moment."
+    },
+    {
+        hash: "#accueil",
+        cible: ".ressources-nav",
+        icone: "💰",
+        titre: "Tes ressources",
+        texte: "Pièces, énergie et essences s’affichent ici. Elles servent à acheter des boosters, explorer et améliorer tes Pokémon."
+    },
+    {
+        hash: "#accueil",
+        // mobile: onglet central ; desktop: lien du menu
+        cible: ".nav-bas a[data-hash='#boosters'], .nav-links a[href='#boosters']",
+        icone: "📦",
+        titre: "Les boosters",
+        texte: "Utilise cet accès pour ouvrir des paquets de 5 cartes. Une récompense gratuite t’attend aussi chaque jour."
+    },
+    {
+        hash: "#boosters",
+        cible: ".recompense-quotidienne",
+        icone: "🎁",
+        titre: "Récompense du jour",
+        texte: "Réclame le booster gratuit ici, ou choisis un autre paquet plus bas dans la liste."
+    },
+    {
+        hash: "#pokedex",
+        cible: "#pokedex > .entete-zone",
+        icone: "📕",
+        titre: "Ton Pokédex",
+        texte: "Ta collection est ici. Filtre par type ou rareté, puis appuie sur une carte pour la voir ou l’ajouter à l’équipe."
+    },
+    {
+        hash: "#equipe",
+        cible: "#equipe > .entete-zone",
+        icone: "⚡",
+        titre: "Ton équipe",
+        texte: "Jusqu’à 3 Pokémon t’accompagnent. Améliore leurs stats et attaques avec des essences."
+    },
+    {
+        hash: "#jeu",
+        cible: "#jeu > .entete-zone",
+        icone: "🗺️",
+        titre: "L’aventure",
+        texte: "Explore les zones une par une. L’énergie se régénère avec le temps ; les combats rapportent pièces et expérience."
+    },
+    {
+        hash: "#boosters",
+        cible: null,
+        centree: true,
+        icone: "🎯",
+        titre: "À toi de jouer",
+        texte: "Ouvre un booster pour démarrer ta collection, forme une équipe, puis pars à l’aventure. Bonne chasse !"
+    }
+];
+
 function initialiserBulleBienvenue() {
     const bulle = document.getElementById("bulle-bienvenue");
     const bouton = document.getElementById("fermer-bienvenue");
     if (!bulle || !bouton) return;
-
-    const vue = localStorage.getItem("pokedex-bulle-bienvenue");
-    if (vue) return;
-
-    window.setTimeout(() => {
-        bulle.hidden = false;
-    }, 900);
-
+    bulle.hidden = true;
     bouton.addEventListener("click", () => {
         bulle.hidden = true;
         localStorage.setItem("pokedex-bulle-bienvenue", "1");
     });
+}
+
+function initialiserTutoriel() {
+    const conteneur = document.getElementById("tutoriel");
+    const carte = document.getElementById("tutoriel-carte");
+    const spotlight = document.getElementById("tutoriel-spotlight");
+    const voile = conteneur && conteneur.querySelector(".tutoriel-voile");
+    const titre = document.getElementById("tutoriel-titre");
+    const texte = document.getElementById("tutoriel-texte");
+    const icone = document.getElementById("tutoriel-icone");
+    const progression = document.getElementById("tutoriel-progression");
+    const boutonSuivant = document.getElementById("tutoriel-suivant");
+    const boutonPrecedent = document.getElementById("tutoriel-precedent");
+    const boutonPasser = document.getElementById("tutoriel-passer");
+    if (!conteneur || !carte || !spotlight || !voile || !titre || !texte || !boutonSuivant || !boutonPrecedent || !boutonPasser) return;
+
+    const CLE_TUTORIEL = "pokedex-tutoriel-vu";
+    if (localStorage.getItem(CLE_TUTORIEL) === "1") return;
+
+    let etape = 0;
+    let cibleActive = null;
+    let timerFocus = 0;
+    const marge = 8;
+
+    const elementVisible = (el) => {
+        if (!el) return false;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 2 && rect.height > 2;
+    };
+
+    const resoudreCible = (selecteur) => {
+        if (!selecteur) return null;
+        for (const sel of selecteur.split(",").map((s) => s.trim())) {
+            const el = document.querySelector(sel);
+            if (elementVisible(el)) return el;
+        }
+        return null;
+    };
+
+    const retirerPulse = () => {
+        if (cibleActive) {
+            cibleActive.classList.remove("tutoriel-cible-pulse");
+            cibleActive = null;
+        }
+    };
+
+    // Pendant le guide, body.style.filter est neutralisé pour que fixed = viewport.
+    const fixerCarte = () => {
+        carte.classList.add("tutoriel-carte-centree");
+        carte.style.left = "50%";
+        carte.style.right = "auto";
+        carte.style.top = "50%";
+        carte.style.bottom = "auto";
+        carte.style.transform = "translate(-50%, -50%)";
+        carte.style.maxHeight = "min(50vh, 340px)";
+    };
+
+    const positionnerSpotlight = (el) => {
+        if (!el) {
+            spotlight.hidden = true;
+            voile.style.opacity = "1";
+            return;
+        }
+        const rect = el.getBoundingClientRect();
+        const maxH = Math.min(rect.height, window.innerHeight * 0.4);
+        const maxW = Math.min(rect.width, window.innerWidth - 12);
+        const left = Math.max(4, rect.left + (rect.width - maxW) / 2 - marge);
+        const top = Math.max(4, rect.top - marge);
+        spotlight.hidden = false;
+        voile.style.opacity = "0";
+        spotlight.style.top = `${Math.round(top)}px`;
+        spotlight.style.left = `${Math.round(left)}px`;
+        spotlight.style.width = `${Math.round(maxW + marge * 2)}px`;
+        spotlight.style.height = `${Math.round(maxH + marge * 2)}px`;
+        const rayon = window.getComputedStyle(el).borderRadius;
+        spotlight.style.borderRadius = (rayon && rayon !== "0px") ? rayon : "14px";
+    };
+
+    const positionnerVoile = () => {
+        voile.style.position = "absolute";
+        voile.style.inset = "0";
+        voile.style.top = "";
+        voile.style.left = "";
+        voile.style.width = "";
+        voile.style.height = "";
+    };
+
+    const attendreFrame = () => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+
+    const scrollerCible = async (cible, hash) => {
+        const hero = document.getElementById("accueil");
+        // Pendant le guide, on masque l'accueil hors étape 1-3 pour éviter un long défilement
+        if (hero) {
+            const surAccueil = !hash || hash === "#accueil";
+            hero.hidden = !surAccueil;
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        await attendreFrame();
+
+        if (!cible) return;
+        // Recentrer légèrement si la cible n'est pas assez visible
+        const rect = cible.getBoundingClientRect();
+        const margeBas = Math.min(200, window.innerHeight * 0.35);
+        if (rect.top < 48 || rect.bottom > window.innerHeight - margeBas) {
+            const delta = rect.top - 80;
+            window.scrollBy({ top: delta, left: 0, behavior: "auto" });
+            await attendreFrame();
+        }
+    };
+
+    const afficherEtape = async () => {
+        const donnee = ETAPES_TUTORIEL[etape];
+        if (!donnee) return;
+
+        retirerPulse();
+        progression.textContent = `${etape + 1} / ${ETAPES_TUTORIEL.length}`;
+        icone.textContent = donnee.icone;
+        titre.textContent = donnee.titre;
+        texte.textContent = donnee.texte;
+        boutonPrecedent.hidden = etape === 0;
+        boutonPrecedent.style.display = etape === 0 ? "none" : "";
+        boutonSuivant.textContent = etape === 0
+            ? "Commencer"
+            : (etape === ETAPES_TUTORIEL.length - 1 ? "Terminer" : "Suivant");
+
+        // Navigation de page
+        if (donnee.hash) {
+            navigationInterne = true;
+            if (window.location.hash !== donnee.hash) {
+                window.location.hash = donnee.hash;
+            }
+            actualiserVisibilitePages(donnee.hash);
+            navigationInterne = false;
+        }
+        await attendreFrame();
+
+        const cible = resoudreCible(donnee.cible);
+        await scrollerCible(cible, donnee.hash);
+        await attendreFrame();
+
+        positionnerVoile();
+        fixerCarte();
+        positionnerSpotlight(cible);
+        if (cible) {
+            cible.classList.add("tutoriel-cible-pulse");
+            cibleActive = cible;
+        }
+    };
+
+    const relancerFocus = () => {
+        window.clearTimeout(timerFocus);
+        timerFocus = window.setTimeout(() => {
+            if (!conteneur.hidden) afficherEtape();
+        }, 100);
+    };
+
+    const fermer = () => {
+        retirerPulse();
+        spotlight.hidden = true;
+        conteneur.hidden = true;
+        document.body.classList.remove("tutoriel-actif");
+        document.body.style.filter = "";
+        const hero = document.getElementById("accueil");
+        if (hero) hero.hidden = false;
+        localStorage.setItem(CLE_TUTORIEL, "1");
+        localStorage.setItem("pokedex-bulle-bienvenue", "1");
+        window.removeEventListener("resize", relancerFocus);
+        window.removeEventListener("hashchange", bloquerHashPendantTutoriel);
+        if (window.location.hash !== "#boosters") {
+            window.location.hash = "#boosters";
+        } else {
+            actualiserVisibilitePages("#boosters");
+        }
+    };
+
+    let navigationInterne = false;
+    // Empêche la nav bas / liens de changer d’étape hors contrôles
+    const bloquerHashPendantTutoriel = () => {
+        if (conteneur.hidden || navigationInterne) return;
+        const voulu = ETAPES_TUTORIEL[etape]?.hash || "#accueil";
+        if (window.location.hash !== voulu) {
+            navigationInterne = true;
+            window.location.hash = voulu;
+            actualiserVisibilitePages(voulu);
+            navigationInterne = false;
+        }
+    };
+
+    let enTransition = false;
+    boutonSuivant.addEventListener("click", async () => {
+        if (enTransition) return;
+        if (etape >= ETAPES_TUTORIEL.length - 1) {
+            fermer();
+            return;
+        }
+        enTransition = true;
+        etape += 1;
+        try { await afficherEtape(); } finally { enTransition = false; }
+    });
+
+    boutonPrecedent.addEventListener("click", async () => {
+        if (enTransition || etape <= 0) return;
+        enTransition = true;
+        etape -= 1;
+        try { await afficherEtape(); } finally { enTransition = false; }
+    });
+
+    boutonPasser.addEventListener("click", fermer);
+    window.addEventListener("resize", relancerFocus);
+    window.addEventListener("hashchange", bloquerHashPendantTutoriel);
+
+    window.setTimeout(() => {
+        conteneur.hidden = false;
+        document.body.classList.add("tutoriel-actif");
+        // Le filter d'ambiance sur body casse position:fixed — on le neutralise pendant le guide
+        document.body.style.filter = "none";
+        afficherEtape();
+        boutonSuivant.focus({ preventScroll: true });
+    }, 500);
 }
 
 function initialiserSon() {
@@ -4817,6 +5165,7 @@ function initialiserAnimationPieces() {
 
 initialiserAmbiance();
 initialiserBulleBienvenue();
+initialiserTutoriel();
 initialiserSon();
 initialiserInclinaisonCartes();
 initialiserAnimationPieces();

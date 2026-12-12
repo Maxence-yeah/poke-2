@@ -306,6 +306,157 @@ a {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+.tutoriel {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+}
+
+.tutoriel[hidden] {
+    display: none !important;
+}
+
+.tutoriel-voile {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.55);
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity 200ms ease;
+}
+
+.tutoriel-spotlight {
+    position: fixed;
+    z-index: 91;
+    border-radius: 14px;
+    box-shadow:
+        0 0 0 9999px rgba(2, 6, 23, 0.72),
+        0 0 0 3px #38bdf8,
+        0 0 28px 6px rgba(56, 189, 248, 0.4);
+    pointer-events: none;
+    transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+
+.tutoriel-spotlight[hidden] {
+    display: none !important;
+}
+
+.tutoriel-carte {
+    position: fixed;
+    z-index: 92;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(400px, calc(100vw - 20px));
+    max-height: min(46vh, 360px);
+    overflow: auto;
+    padding: 16px 16px 12px;
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    border-radius: 16px;
+    background: linear-gradient(165deg, rgba(15, 23, 42, 0.99), rgba(30, 41, 59, 0.98));
+    box-shadow: 0 18px 50px rgba(2, 6, 23, 0.65);
+    pointer-events: auto;
+}
+
+.tutoriel-carte.tutoriel-carte-centree {
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+}
+
+.tutoriel-progression {
+    margin: 0 0 4px;
+    color: #7dd3fc;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tutoriel-icone {
+    margin: 0 0 2px;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.tutoriel-carte h3 {
+    margin: 0 0 6px;
+    color: #f8fafc;
+    font-size: 1.1rem;
+}
+
+.tutoriel-carte #tutoriel-texte {
+    margin: 0 0 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+    font-size: 0.9rem;
+}
+
+.tutoriel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tutoriel-passer {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 8px 4px;
+}
+
+.tutoriel-passer:hover {
+    color: #e2e8f0;
+}
+
+.tutoriel-navigation {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.tutoriel-navigation .bouton {
+    min-width: 96px;
+}
+
+.tutoriel-navigation .bouton.secondaire {
+    background: #1e293b;
+    border: 1px solid #334155;
+}
+
+body.tutoriel-actif .navbar,
+body.tutoriel-actif .nav-bas {
+    pointer-events: none;
+}
+
+/* Laisse le projecteur passer au-dessus de la barre du bas */
+body.tutoriel-actif .nav-bas {
+    z-index: 24;
+}
+
+.tutoriel-cible-pulse {
+    outline: 2px solid rgba(56, 189, 248, 0.7);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .tutoriel-carte {
+        bottom: calc(64px + env(safe-area-inset-bottom));
+        width: calc(100vw - 16px);
+        max-height: 42vh;
+    }
+
+    .tutoriel-carte.tutoriel-carte-centree {
+        top: 42%;
+        bottom: auto;
+    }
+}
+
 .menu-toggle {
     display: none;
     margin-left: auto;
@@ -461,6 +612,23 @@ a {
     border: 1px solid #334155;
     border-radius: 18px;
     background: #162033;
+}
+
+.lien-galerie-cadres {
+    display: inline-block;
+    margin-top: 16px;
+}
+
+.compteur-cadres {
+    margin-bottom: 18px;
+    color: #f5c16c;
+    font-weight: 800;
+}
+
+.galerie-cadres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
 }
 
 .carte-cadre {
@@ -3166,39 +3334,13 @@ footer {
         flex: 0 0 auto;
     }
 
+    /* Menu haut inutile : navigation uniquement via la barre du bas */
     .menu-toggle {
-        display: block;
-        order: 10;
-        margin-left: 0;
-        min-height: 40px;
-        min-width: 40px;
-        padding: 8px 10px;
-        border: 1px solid #334155;
-        border-radius: 12px;
-        background: #1e293b;
-        color: #e2e8f0;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
+        display: none !important;
     }
 
     .nav-links {
-        display: none;
-        position: fixed;
-        z-index: 30;
-        top: auto;
-        bottom: calc(72px + env(safe-area-inset-bottom));
-        left: 12px;
-        right: 12px;
-        margin: 0;
-        padding: 10px;
-        flex-direction: column;
-        gap: 2px;
-        border: 1px solid rgba(125, 211, 252, 0.28);
-        border-radius: 18px;
-        background: rgba(15, 23, 42, 0.97);
-        box-shadow: 0 18px 48px rgba(2, 6, 23, 0.55);
-        backdrop-filter: blur(16px);
+        display: none !important;
     }
 
     .nav-links a {
@@ -3245,17 +3387,13 @@ footer {
         min-width: 0;
         padding: 6px 9px;
         font-size: 12px;
+        font-weight: 800;
+        line-height: 1.2;
         white-space: nowrap;
     }
 
-    .pieces {
-        min-width: auto;
-    }
-
-    .energie-nav {
-        min-width: auto;
-    }
-
+    .pieces,
+    .energie-nav,
     .essences-nav {
         min-width: auto;
     }
@@ -3271,21 +3409,24 @@ footer {
         display: none;
     }
 
-    /* Barre de navigation inférieure (style app) */
+    /* Barre de navigation inférieure — toujours visible, icônes égales */
     .nav-bas {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        position: fixed;
-        z-index: 25;
+        grid-template-columns: repeat(7, 1fr);
+        position: fixed !important;
+        z-index: 50;
         right: 0;
         bottom: 0;
         left: 0;
-        gap: 2px;
-        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        gap: 0;
+        margin: 0;
+        padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
         border-top: 1px solid rgba(148, 163, 184, 0.22);
-        background: rgba(15, 23, 42, 0.96);
+        background: rgba(15, 23, 42, 0.98);
         backdrop-filter: blur(18px);
         box-shadow: 0 -10px 36px rgba(2, 6, 23, 0.4);
+        /* Empêche tout défilement de masquer la barre */
+        transform: translateZ(0);
     }
 
     .onglet-bas {
@@ -3293,24 +3434,42 @@ footer {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 2px;
+        gap: 1px;
         min-height: 52px;
-        padding: 6px 2px;
-        border-radius: 14px;
+        min-width: 0;
+        padding: 4px 1px;
+        border-radius: 12px;
         color: #94a3b8;
         text-decoration: none;
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 700;
-        letter-spacing: 0.02em;
-        transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+        letter-spacing: 0;
+        line-height: 1.15;
+        text-align: center;
+        transition: color 0.18s ease, background 0.18s ease;
         -webkit-tap-highlight-color: transparent;
     }
 
     .onglet-bas .icone-onglet {
-        font-size: 20px;
+        display: block;
+        width: auto;
+        height: auto;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        font-size: 18px;
         line-height: 1;
-        filter: grayscale(0.25);
-        transition: transform 0.18s ease, filter 0.18s ease;
+        filter: grayscale(0.2);
+        transition: filter 0.18s ease;
+    }
+
+    .onglet-bas .libelle-onglet {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .onglet-bas.active {
@@ -3320,46 +3479,23 @@ footer {
 
     .onglet-bas.active .icone-onglet {
         filter: none;
-        transform: translateY(-1px) scale(1.08);
+        transform: none;
     }
 
     .onglet-bas:active {
-        transform: scale(0.96);
-    }
-
-    .onglet-central {
-        position: relative;
-    }
-
-    .onglet-central .icone-onglet {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        margin-top: -14px;
-        border: 2px solid rgba(245, 193, 108, 0.55);
-        border-radius: 50%;
-        background: linear-gradient(145deg, #1e3a8a, #0f172a 60%, #312e81);
-        box-shadow: 0 8px 22px rgba(2, 6, 23, 0.45), 0 0 0 4px rgba(15, 23, 42, 0.9);
-        font-size: 20px;
-        filter: none;
-    }
-
-    .onglet-central.active .icone-onglet {
-        border-color: #f5c16c;
-        box-shadow: 0 8px 24px rgba(245, 193, 108, 0.25), 0 0 0 4px rgba(15, 23, 42, 0.9);
-        transform: translateY(-2px) scale(1.05);
-    }
-
-    .onglet-central .libelle-onglet {
-        margin-top: 2px;
+        transform: none;
+        opacity: 0.85;
     }
 
     body {
-        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
         background-attachment: scroll;
         background-size: 100% 100%;
         animation: none;
+    }
+
+    main {
+        padding-bottom: 8px;
     }
 
     body::before {
@@ -3379,6 +3515,10 @@ footer {
         right: 12px;
         bottom: calc(84px + env(safe-area-inset-bottom));
         width: min(360px, calc(100% - 24px));
+    }
+
+    .tutoriel-carte {
+        width: min(380px, calc(100vw - 20px));
     }
 
     .hero {
@@ -3647,18 +3787,11 @@ footer {
 
     .onglet-bas {
         min-height: 48px;
-        font-size: 9px;
+        font-size: 8px;
     }
 
     .onglet-bas .icone-onglet {
-        font-size: 18px;
-    }
-
-    .onglet-central .icone-onglet {
-        width: 40px;
-        height: 40px;
-        margin-top: -12px;
-        font-size: 18px;
+        font-size: 17px;
     }
 
     #pokedex .grille {
@@ -4662,13 +4795,13 @@ html.combat-immersif-actif {
 
 /* Solde d'essences affiché à côté de l'énergie dans la navigation */
 .essences-nav {
-    min-width: 82px;
+    min-width: 104px;
     padding: 8px 10px;
-    border: 1px solid rgba(192, 132, 252, .48);
+    border: 1px solid rgba(192, 132, 252, 0.48);
     border-radius: 999px;
-    background: rgba(192, 132, 252, .10);
+    background: rgba(192, 132, 252, 0.10);
     color: #e9d5ff;
-    font-weight: 850;
+    font-weight: 800;
     text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;

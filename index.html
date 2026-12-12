@@ -44,6 +44,7 @@
             <li><a href="#boosters">Boosters</a></li>
             <li><a href="#echange">Vendre / Échanger</a></li>
             <li class="lien-mobile-uniquement"><a href="#jeu">Aventure</a></li>
+            <li class="lien-mobile-uniquement"><a href="#cadres">Cadres</a></li>
         </ul>
 
         <div class="ressources-nav" aria-label="Ressources">
@@ -68,17 +69,25 @@
             <span class="icone-onglet" aria-hidden="true">🏠</span>
             <span class="libelle-onglet">Accueil</span>
         </a>
+        <a class="onglet-bas" href="#progression" data-hash="#progression">
+            <span class="icone-onglet" aria-hidden="true">⭐</span>
+            <span class="libelle-onglet">Progression</span>
+        </a>
         <a class="onglet-bas" href="#pokedex" data-hash="#pokedex">
             <span class="icone-onglet" aria-hidden="true">📕</span>
             <span class="libelle-onglet">Pokédex</span>
         </a>
-        <a class="onglet-bas onglet-central" href="#boosters" data-hash="#boosters">
+        <a class="onglet-bas" href="#boosters" data-hash="#boosters">
             <span class="icone-onglet" aria-hidden="true">📦</span>
             <span class="libelle-onglet">Boosters</span>
         </a>
         <a class="onglet-bas" href="#equipe" data-hash="#equipe">
             <span class="icone-onglet" aria-hidden="true">⚡</span>
             <span class="libelle-onglet">Équipe</span>
+        </a>
+        <a class="onglet-bas" href="#echange" data-hash="#echange">
+            <span class="icone-onglet" aria-hidden="true">🔄</span>
+            <span class="libelle-onglet">Échange</span>
         </a>
         <a class="onglet-bas" href="#jeu" data-hash="#jeu">
             <span class="icone-onglet" aria-hidden="true">🗺️</span>
@@ -91,6 +100,24 @@
         <p><strong>Bienvenue, dresseur.</strong><br>Ouvre ton premier booster et laisse ton Pokédex prendre vie.</p>
         <button id="fermer-bienvenue" type="button" aria-label="Fermer le message">×</button>
     </aside>
+
+    <div class="tutoriel" id="tutoriel" hidden>
+        <div class="tutoriel-voile" aria-hidden="true"></div>
+        <div class="tutoriel-spotlight" id="tutoriel-spotlight" aria-hidden="true"></div>
+        <div class="tutoriel-carte" id="tutoriel-carte" role="dialog" aria-modal="true" aria-labelledby="tutoriel-titre" aria-describedby="tutoriel-texte">
+            <p class="tutoriel-progression" id="tutoriel-progression">1 / 7</p>
+            <p class="tutoriel-icone" id="tutoriel-icone" aria-hidden="true">✨</p>
+            <h3 id="tutoriel-titre">Bienvenue, dresseur</h3>
+            <p id="tutoriel-texte">Découvre les bases en quelques étapes. Tu pourras passer à tout moment.</p>
+            <div class="tutoriel-actions">
+                <button class="tutoriel-passer" id="tutoriel-passer" type="button">Passer le guide</button>
+                <div class="tutoriel-navigation">
+                    <button class="bouton secondaire" id="tutoriel-precedent" type="button" hidden>Précédent</button>
+                    <button class="bouton" id="tutoriel-suivant" type="button">Commencer</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <main>
         <section class="hero" id="accueil">
@@ -141,6 +168,7 @@
                 <progress class="barre-xp" id="barre-xp-progression" max="100" value="0" aria-label="Progression vers le prochain niveau"></progress>
                 <div class="resume-statistiques-progression" id="resume-statistiques-progression"></div>
             </section>
+            <a class="bouton secondaire lien-galerie-cadres" href="#cadres">Voir la galerie des cadres</a>
             <p class="message message-progression" id="message-progression" role="status" aria-live="polite"></p>
             <section class="objectifs-progression" aria-labelledby="titre-objectifs-progression">
                 <h3 id="titre-objectifs-progression">Objectifs à long terme</h3>
@@ -157,6 +185,15 @@
             <div class="resume-equipe-page" id="resume-equipe-page" aria-live="polite"></div>
             <div class="grille-equipe-page" id="grille-equipe-page"></div>
             <a class="bouton secondaire" href="#pokedex">Choisir des Pokémon dans le Pokédex</a>
+        </section>
+
+        <section class="zone" id="cadres" hidden>
+            <header class="entete-zone">
+                <h2>Galerie des cadres</h2>
+                <p>Chaque cadre est accompagné d’une illustration originale de paysage fantastique. Un nouveau cadre se débloque à chaque niveau, jusqu’au niveau 50.</p>
+            </header>
+            <p class="compteur-cadres" id="progression-galerie-cadres" role="status" aria-live="polite"></p>
+            <div class="galerie-cadres" id="galerie-cadres"></div>
         </section>
 
         <section class="zone" id="boosters" hidden>
